@@ -92,7 +92,7 @@ Actual byte output is delegated to your BSP via `SM_Tracer_flush_byte_()`.
 You provide the final fault hook through:
 
 ```c
-SM_NORETURN SM_onAssert(char const *module, int label) SM_RETT;
+SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
 ```
 
 The host test implementation is in `test/src/bsp.c`.
@@ -298,7 +298,7 @@ For bare-metal or RTOS targets, these should usually map to interrupt masking or
 You must provide:
 
 ```c
-SM_NORETURN SM_onAssert(char const *module, int label) SM_RETT;
+SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
 ```
 
 Typical embedded implementations log the fault and halt, reset, or break into a debugger.

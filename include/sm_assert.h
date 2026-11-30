@@ -31,15 +31,17 @@ extern "C" {
     //! @brief Assertion callback.
     //! @cond INTERNAL
 
+    // the attribute only, like DBC_NORETURN: an application may define it
+    // as __attribute__((noreturn)); the return type stays explicit
     #ifndef SM_NORETURN
-    #define SM_NORETURN void
+    #define SM_NORETURN
     #endif // ndef SM_NORETURN
 
     #ifndef SM_RETT
     #define SM_RETT
     #endif // ndef SM_RETT
 
-    SM_NORETURN SM_onAssert(char const *module, int label) SM_RETT;
+    SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
 
     //! @endcond
 

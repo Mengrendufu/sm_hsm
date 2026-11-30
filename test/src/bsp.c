@@ -8,6 +8,7 @@
 // See http://www.wtfpl.net/ for more details.
 //============================================================================
 #include "sm_port.h"
+#include "sm_assert.h"
 #include "bsp.h"
 
 //============================================================================
@@ -16,7 +17,7 @@ void BSP_print(char const * const msg) {
 }
 
 // SM_ASSERT =================================================================
-SM_NORETURN SM_onAssert(char const *module, int label) SM_RETT {
+SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT {
     fprintf(stderr, "ASSERT: %s:%d\n", module, label);
     exit(-1);
 }
