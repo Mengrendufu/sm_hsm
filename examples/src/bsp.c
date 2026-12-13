@@ -7,26 +7,19 @@
 // To Public License, Version 2, as published by Sam Hocevar.
 // See http://www.wtfpl.net/ for more details.
 //============================================================================
-#ifndef SM_PORT_H_
-#define SM_PORT_H_
-
-// sm_assert port. ===========================================================
 #include <stdio.h>
 #include <stdlib.h>
 
-// SM_Hsm port. ==============================================================
-// #define SM_HSM_ROM const
-// #define SM_HSM_RETT
-#include <stdbool.h>
-
-//............................................................................
-#include <stddef.h> // offsetof
-#ifndef container_of
-#define container_of(ptr_, type_, member_) \
-    ((type_ *)((char *)(ptr_) - offsetof(type_, member_)))
-#endif // container_of
+#include "sm_port.h"
+#include "bsp.h"
 
 //============================================================================
-#include "sm_hsm.h"
+void BSP_print(char const * const msg) {
+    printf("%s", msg);
+}
 
-#endif // SM_PORT_H_
+// DBC =======================================================================
+DBC_NORETURN void DBC_fault_handler(char const *module, int label) {
+    fprintf(stderr, "ASSERT: %s:%d\n", module, label);
+    exit(-1);
+}

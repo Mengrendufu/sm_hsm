@@ -122,7 +122,7 @@ SM_StatePtr SM_Hsm_childState_(SM_Hsm * const me,
 //============================================================================
 // NOTE: History Transition (hist_tran)
 //
-// Consider test/smhsmtst.c, where s2 is a composite with init_→s211
+// Consider examples/smhsmtst.c, where s2 is a composite with init_→s211
 // and s21 (child of s2) has init_→s211, forming s2→s21→s211.
 //
 // Suppose current state is s211.  The user wants to leave s2 and

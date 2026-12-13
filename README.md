@@ -9,22 +9,22 @@ The optional tracer has moved to the standalone [`sm_tracer_lib`](https://github
 - **UML-style hierarchical states** with super-state fallback
 - **Entry / exit / initial transitions** built into the core dispatch flow
 - **Portable embedded design** via a small platform adaptation layer
-- **Host-side example** under `test/` that demonstrates a nested statechart and can be compiled on a desktop toolchain
+- **Host-side example** under `examples/` that demonstrates a nested statechart and can be compiled on a desktop toolchain
 
 ## Repository layout
 
 ```text
 sm_hsm/
 ├── include/
-│   ├── sm_assert.h   # Assertions and design-by-contract macros
 │   └── sm_hsm.h      # Core hierarchical state machine API
 ├── src/
 │   └── sm_hsm.c      # HSM engine implementation
-├── test/
+├── examples/
 │   ├── include/
 │   │   ├── bsp.h
 │   │   └── smhsmtst.h
 │   ├── ports/
+│   │   ├── dbc_assert.h
 │   │   ├── sm_port.h
 │   │   └── smhsmtst_port.h
 │   └── src/
@@ -60,22 +60,17 @@ State handlers return one of three outcomes:
 
 This lets a child state handle an event, request a transition, or delegate processing to its parent state.
 
-### 2. `SM_ASSERT`: contract checks
+### 2. Design-by-contract hooks
 
-`include/sm_assert.h` defines a small assertion layer:
+The library sources use `SM_REQUIRE(...)`, `SM_ENSURE(...)`, `SM_ASSERT(...)`,
+`SM_ALLEGE(...)`, `SM_ERROR(...)`, and `SM_DEFINE_MODULE(...)`, but the
+repository does not ship a contract implementation. `sm_port.h` supplies those
+macros.
 
-- `SM_REQUIRE(...)`
-- `SM_ENSURE(...)`
-- `SM_ASSERT(...)`
-- `SM_ALLEGE(...)`
-
-You provide the final fault hook through:
-
-```c
-SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
-```
-
-The host test implementation is in `test/src/bsp.c`.
+The host port in `examples/ports/sm_port.h` includes the QuantumLeaps
+[`dbc_assert.h`](https://github.com/QuantumLeaps/DBC-for-embedded-C) and maps
+the `SM_*` macros onto `DBC_*`. `examples/src/bsp.c` implements
+`DBC_fault_handler()`.
 
 ## Quick start
 
@@ -86,24 +81,24 @@ There is no build system in this repository yet, so integration is intentionally
 1. Add `include/` to your compiler include path.
 2. Compile `src/sm_hsm.c`.
 3. Provide a `sm_port.h` visible to the library sources.
-4. Implement `SM_onAssert(...)`.
+4. Provide the `SM_*` contract macros through `sm_port.h`; the host example maps them to `dbc_assert.h`.
 
 ## Host-side validation notes
 
-The repository already contains a desktop-friendly port in `test/ports/sm_port.h` and a sample nested state machine in `test/src/smhsmtst.c`.
+The repository already contains a desktop-friendly port in `examples/ports/sm_port.h` and a sample nested state machine in `examples/src/smhsmtst.c`.
 
 The following object builds were verified on a GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -Iinclude -Itest/include -Itest/ports -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Itest/include -Itest/ports -c test/src/smhsmtst.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c src/sm_hsm.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c examples/src/smhsmtst.c
 ```
 
-`test/src/bsp.c` is still useful as a reference BSP stub, but in the current repository it depends on assert-related configuration (`SM_NORETURN` / `SM_RETT`) being provided by the integrating build. In other words, the porting pattern is present, while the final host executable glue is left to the consumer project.
+`examples/src/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).
 
-## Example statechart in `test/`
+## Example statechart in `examples/`
 
-`test/src/smhsmtst.c` demonstrates a multi-level hierarchical state machine with states such as:
+`examples/src/smhsmtst.c` demonstrates a multi-level hierarchical state machine with states such as:
 
 - `s`
 - `s1`
@@ -169,7 +164,7 @@ stateDiagram-v2
 
 #### 3. Abstract-to-test mapping
 
-| Abstract role | Meaning in the pattern | Concrete symbol in `test/src/smhsmtst.c` |
+| Abstract role | Meaning in the pattern | Concrete symbol in `examples/src/smhsmtst.c` |
 |---|---|---|
 | `Class` | containing object that owns `SM_Hsm` and user data | `SmHsmTst` |
 | `Parent` | top-level composite state | `SmHsmTst_s` |
@@ -228,7 +223,7 @@ This is the useful pattern to copy into your own project:
 - leaf states omit `init_`
 - event handlers may handle locally, bubble to `super`, or request a transition
 
-So although the `test/` demo uses concrete names, the reusable model is really just: **one owner object + a tree of parent/child states + initial transitions that enter the default leaf**.
+So although the `examples/` demo uses concrete names, the reusable model is really just: **one owner object + a tree of parent/child states + initial transitions that enter the default leaf**.
 
 ## Porting guide
 
@@ -236,13 +231,13 @@ This repository is designed to be portable rather than tied to one BSP or toolch
 
 ### Required adaptation point: `sm_port.h`
 
-The library sources include `sm_port.h`. The sample implementation lives at `test/ports/sm_port.h`, but embedded projects should provide their own version.
+The library sources include `sm_port.h`. The sample implementation lives at `examples/ports/sm_port.h`, but embedded projects should provide their own version.
 
 At minimum, your port usually needs:
 
 - `<stdbool.h>`
 - `<stddef.h>`
-- any platform headers needed by your assert implementation
+- the `SM_*` contract macros (`SM_REQUIRE`, `SM_ENSURE`, `SM_ERROR`, `SM_DEFINE_MODULE`, ...)
 - a `container_of(...)` macro
 
 ### HSM-related configuration macros
@@ -257,15 +252,19 @@ At minimum, your port usually needs:
 
 The header itself explicitly calls out 8051 and Cortex-M style usage, so porting between small MCUs was part of the intended design.
 
-### Assertion hook
+### Contract macros
 
-You must provide:
+`sm_port.h` must define the contract macros used by the core:
 
 ```c
-SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
+SM_REQUIRE(cond_);
+SM_ENSURE(cond_);
+SM_ERROR(label_);
+SM_DEFINE_MODULE(name_);
 ```
 
-Typical embedded implementations log the fault and halt, reset, or break into a debugger.
+The host port maps them onto the vendored `dbc_assert.h`; any contract layer
+works as long as a failing check reaches a handler that does not return.
 
 ### Porting checklist
 
@@ -275,14 +274,14 @@ When moving this repo into a new board support package or MCU family, verify the
 - [ ] `SM_HSM_ROM` matches the target compiler memory model
 - [ ] `SM_HSM_RETT` matches any required calling or reentrant qualifiers
 - [ ] `container_of(...)` works correctly for your compiler
-- [ ] `SM_onAssert(...)` is implemented
+- [ ] the `SM_*` contract macros are defined by `sm_port.h`
 - [ ] `SM_MAX_NEST_DEPTH_` is large enough for your deepest state hierarchy
 
 ## Design notes
 
 - The HSM core is table-driven through state descriptors rather than switch-only flat state handlers.
 - The transition algorithm computes exit and entry paths and handles least-common-ancestor behavior for nested states.
-- The sample port in `test/` is intentionally small and readable, making it a useful template for new platforms.
+- The sample port in `examples/` is intentionally small and readable, making it a useful template for new platforms.
 
 ## Limitations of the current repository
 
