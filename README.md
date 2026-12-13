@@ -1,13 +1,14 @@
 # sm_hsm
 
-Lightweight hierarchical state machine (HSM) infrastructure for C, with an optional trace transport module aimed at embedded targets and simple host-side validation.
+Lightweight hierarchical state machine (HSM) infrastructure for C, aimed at embedded targets and simple host-side validation.
+
+The optional tracer has moved to the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository.
 
 ## Highlights
 
 - **UML-style hierarchical states** with super-state fallback
 - **Entry / exit / initial transitions** built into the core dispatch flow
 - **Portable embedded design** via a small platform adaptation layer
-- **Optional tracer** with fixed-block storage, ring queue, escaping, and checksum framing
 - **Host-side example** under `test/` that demonstrates a nested statechart and can be compiled on a desktop toolchain
 
 ## Repository layout
@@ -16,11 +17,9 @@ Lightweight hierarchical state machine (HSM) infrastructure for C, with an optio
 sm_hsm/
 ├── include/
 │   ├── sm_assert.h   # Assertions and design-by-contract macros
-│   ├── sm_hsm.h      # Core hierarchical state machine API
-│   └── sm_tracer.h   # Optional tracer API
+│   └── sm_hsm.h      # Core hierarchical state machine API
 ├── src/
-│   ├── sm_hsm.c      # HSM engine implementation
-│   └── sm_tracer.c   # Tracer implementation
+│   └── sm_hsm.c      # HSM engine implementation
 ├── test/
 │   ├── include/
 │   │   ├── bsp.h
@@ -61,26 +60,7 @@ State handlers return one of three outcomes:
 
 This lets a child state handle an event, request a transition, or delegate processing to its parent state.
 
-### 2. `SM_Tracer`: optional framed trace output
-
-The tracer in `include/sm_tracer.h` and `src/sm_tracer.c` is independent from the HSM core and provides:
-
-- fixed-block memory pool allocation for trace records
-- ring-buffer queuing of pending frames
-- byte-oriented flush logic with escaping for `0x7E` and `0x7D`
-- checksum generation and sequence numbering
-
-The tracing macros are:
-
-```c
-SM_TRACE_BEGIN(rec_id, data_len);
-SM_TRACE_PAYLOAD_BE(byte_value);
-SM_TRACE_END(0);
-```
-
-Actual byte output is delegated to your BSP via `SM_Tracer_flush_byte_()`.
-
-### 3. `SM_ASSERT`: contract checks
+### 2. `SM_ASSERT`: contract checks
 
 `include/sm_assert.h` defines a small assertion layer:
 
@@ -104,12 +84,9 @@ There is no build system in this repository yet, so integration is intentionally
 ### Minimal integration steps
 
 1. Add `include/` to your compiler include path.
-2. Compile the modules you need:
-   - always: `src/sm_hsm.c`
-   - optional: `src/sm_tracer.c`
+2. Compile `src/sm_hsm.c`.
 3. Provide a `sm_port.h` visible to the library sources.
 4. Implement `SM_onAssert(...)`.
-5. If you use the tracer, also implement `SM_Tracer_flush_byte_(...)` and critical-section macros.
 
 ## Host-side validation notes
 
@@ -119,7 +96,6 @@ The following object builds were verified on a GCC-like toolchain:
 
 ```bash
 gcc -std=c99 -Wall -Wextra -Iinclude -Itest/include -Itest/ports -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Itest/include -Itest/ports -c src/sm_tracer.c
 gcc -std=c99 -Wall -Wextra -Iinclude -Itest/include -Itest/ports -c test/src/smhsmtst.c
 ```
 
@@ -281,18 +257,6 @@ At minimum, your port usually needs:
 
 The header itself explicitly calls out 8051 and Cortex-M style usage, so porting between small MCUs was part of the intended design.
 
-### Tracer-related configuration macros
-
-If `SM_Tracer` is used, review these macros from `sm_tracer.h`:
-
-| Macro | Purpose | Default |
-|---|---|---|
-| `SMT_REET` | tracer function qualifier | empty |
-| `SMT_CRITICAL_SECTION_ENTRY()` | enter protected region | no-op |
-| `SMT_CRITICAL_SECTION_EXIT()` | leave protected region | no-op |
-
-For bare-metal or RTOS targets, these should usually map to interrupt masking or an OS-specific critical section so pool and queue updates stay consistent.
-
 ### Assertion hook
 
 You must provide:
@@ -303,41 +267,27 @@ SM_NORETURN void SM_onAssert(char const *module, int label) SM_RETT;
 
 Typical embedded implementations log the fault and halt, reset, or break into a debugger.
 
-### Tracer output hook
-
-If you enable the tracer, provide:
-
-```c
-void SM_Tracer_flush_byte_(unsigned char byte_);
-```
-
-This can be backed by UART, SWO, semihosting, USB CDC, RTT, or any other byte stream.
-
 ### Porting checklist
 
 When moving this repo into a new board support package or MCU family, verify the following:
 
 - [ ] `sm_port.h` is supplied by the target project
 - [ ] `SM_HSM_ROM` matches the target compiler memory model
-- [ ] `SM_HSM_RETT` / `SMT_REET` match any required calling or reentrant qualifiers
+- [ ] `SM_HSM_RETT` matches any required calling or reentrant qualifiers
 - [ ] `container_of(...)` works correctly for your compiler
 - [ ] `SM_onAssert(...)` is implemented
-- [ ] `SM_Tracer_flush_byte_(...)` is implemented if tracing is enabled
-- [ ] tracer critical sections are safe in the target concurrency model
 - [ ] `SM_MAX_NEST_DEPTH_` is large enough for your deepest state hierarchy
 
 ## Design notes
 
 - The HSM core is table-driven through state descriptors rather than switch-only flat state handlers.
 - The transition algorithm computes exit and entry paths and handles least-common-ancestor behavior for nested states.
-- The tracer is optional and decoupled, so projects that only need state logic can ignore it.
 - The sample port in `test/` is intentionally small and readable, making it a useful template for new platforms.
 
 ## Limitations of the current repository
 
 - No `Makefile`, `CMakeLists.txt`, or CI workflow is included yet.
 - No packaged release or install target is defined.
-- The example demonstrates the state machine core directly; tracer usage is present in the repo but not shown in the sample HSM test.
 
 ## License
 
