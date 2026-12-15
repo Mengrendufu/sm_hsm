@@ -168,6 +168,10 @@ static void SmHsmTst_ctor(void) {
     me->dispatch = (VC_Handler)SmHsmTst_dispatch;
 
     me->foo = false;
+
+#if SM_HSM_TRACE_ENABLE
+    me->sm_hsm_.traceFilter = (unsigned char)SM_SEMTRACE_FILTER_ALL;
+#endif
 }
 
 // HSM implementations .......................................................
