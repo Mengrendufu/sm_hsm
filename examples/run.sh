@@ -157,8 +157,8 @@ def signame(obj, sig):
     return sigs.get((obj, sig), "0x%04X" % sig)
 
 def fmt(seq, name, fields):
-    parts = [("[%3u]" % seq).replace(" ", "="), name.ljust(14, "=")]
-    parts.extend(f.ljust(32, "=") for f in fields)
+    parts = [("[%3u]" % seq).replace(" ", "="), name.ljust(12, "=")]
+    parts.extend(f.ljust(24, "=") for f in fields)
     return "====" + "====".join(parts) + "===="
 
 def describe(raw):
