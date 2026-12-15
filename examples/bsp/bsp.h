@@ -12,8 +12,11 @@
 
 //============================================================================
 #include "smhsmtst_port.h"
+#include "sm_semtrace.h"
 
 //============================================================================
 void BSP_print(char const * const msg);
+void BSP_semTraceCtor(SM_SemTrace * const me);
+void BSP_semTraceIdle(SM_SemTrace * const me);
 
 #endif // BSP_H_

@@ -19,9 +19,46 @@ void BSP_print(char const * const msg) {
     fprintf(stderr, "%s", msg);
 }
 
-// Trace byte sink ===========================================================
-void SM_SemTrace_flushByte_(unsigned char byte_) {
-    (void)putchar((int)byte_);
+// Trace packet runtime ======================================================
+static unsigned char BSP_wire_[128];
+static unsigned int BSP_wireLen_;
+static HdlcEncoderSink_Frame BSP_frame_;
+
+static void BSP_semTraceEmit_(uint8_t byte) {
+    if (BSP_wireLen_ < sizeof(BSP_wire_)) {
+        BSP_wire_[BSP_wireLen_++] = byte;
+    }
+}
+
+static void BSP_semTraceGc_(uint8_t const *raw) {
+    (void)raw; // retained by SM_SemTrace until txDone
+}
+
+static void BSP_semTraceNotify_(HdlcEncoderStatus status) {
+    if (status == HDLC_ENCODER_READY) {
+        SM_SemTrace_txWaitDone(&SM_SemTrace_inst);
+        (void)fwrite(BSP_wire_, 1U, BSP_wireLen_, stdout);
+        SM_SemTrace_txDone(&SM_SemTrace_inst);
+    }
+}
+
+void BSP_semTraceCtor(SM_SemTrace * const me) {
+    BSP_frame_.raw = (uint8_t const *)0;
+    BSP_frame_.emit = &BSP_semTraceEmit_;
+    BSP_frame_.gc = &BSP_semTraceGc_;
+    HdlcEncoder_ctor(&me->encoder, &HdlcFraming_defaultVtbl,
+                     &BSP_semTraceNotify_);
+}
+
+void SM_SemTrace_triggerSending(SM_SemTrace * const me,
+                                unsigned char *fb) {
+    BSP_wireLen_ = 0U;
+    BSP_frame_.raw = fb;
+    HdlcEncoder_init(&me->encoder, &BSP_frame_);
+}
+
+void BSP_semTraceIdle(SM_SemTrace * const me) {
+    SM_SemTrace_idle(me);
 }
 
 // DBC =======================================================================

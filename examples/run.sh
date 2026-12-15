@@ -15,12 +15,16 @@ cc -std=c99 -Wall -Wextra -pthread \
     -I"$EXAMPLES_DIR/bsp" \
     -I"$EXAMPLES_DIR/ports" \
     -I"$SEMTRACE_DIR/include" \
+    -I"$SEMTRACE_DIR/sm_hdlc/include" \
+    -I"$SEMTRACE_DIR/sm_hdlc/ports" \
     "$REPO_DIR/src/sm_hsm.c" \
     "$EXAMPLES_DIR/application/smhsmtst.c" \
     "$EXAMPLES_DIR/application/main.c" \
     "$EXAMPLES_DIR/bsp/bsp.c" \
     "$EXAMPLES_DIR/ports/sm_port.c" \
     "$SEMTRACE_DIR/src/sm_semtrace.c" \
+    "$SEMTRACE_DIR/sm_hdlc/src/hdlc_encoder.c" \
+    "$SEMTRACE_DIR/sm_hdlc/src/hdlc_framing.c" \
     -o "$BIN"
 
 "$BIN" > "$TRACE_BIN" 2> "$LOG_FILE"

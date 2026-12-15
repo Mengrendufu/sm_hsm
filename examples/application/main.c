@@ -14,6 +14,7 @@
 #include "sm_port.h"
 #include "sm_semtrace.h"
 #include "smhsmtst.h"
+#include "bsp.h"
 
 //============================================================================
 static int producerDone = 0;
@@ -38,12 +39,13 @@ static void *pumpThread(void *arg) {
         int done;
         int drained;
 
-        SM_SemTrace_idle(&SM_SemTrace_inst);
+        BSP_semTraceIdle(&SM_SemTrace_inst);
 
         pthread_mutex_lock(&SM_SemTrace_critLock);
         done = producerDone;
         drained = (SM_SemTrace_inst.nUsed == 0U)
-                  && (SM_SemTrace_inst.isTracing == 0U);
+                  && (SM_SemTrace_inst.txRaw == (unsigned char *)0)
+                  && (SM_SemTrace_inst.txState == SM_SEMTRACE_TX_IDLE);
         pthread_mutex_unlock(&SM_SemTrace_critLock);
 
         if (done && drained) {
@@ -64,6 +66,7 @@ int main(void) {
                      (unsigned char)sizeof(l_tracePool[0]),
                      l_traceQueue,
                      (unsigned char)(sizeof(l_traceQueue) / sizeof(l_traceQueue[0])));
+    BSP_semTraceCtor(&SM_SemTrace_inst);
 
     if (pthread_create(&pumpId, NULL, pumpThread, NULL) != 0) {
         fputs("pthread_create(pump) failed\n", stderr);
