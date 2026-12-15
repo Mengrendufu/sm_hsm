@@ -210,6 +210,18 @@ def describe(raw):
             "obj=%s" % oname(tok),
             "source=%s" % sname(src),
             "target=%s" % sname(tgt)])
+    if rec == 0x17 and len(pl) >= 11:
+        tok = u32(pl[:4])
+        sig = u16(pl[4:6])
+        state = u32(pl[6:10])
+        result = pl[10]
+        result_names = {0: "HANDLED", 1: "TRAN", 2: "SUPER",
+                        3: "HIST", 4: "UNHANDLED"}
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "sig=%s" % signame(tok, sig),
+            "state=%s" % sname(state),
+            "result=%s" % result_names.get(result, "0x%02X" % result)])
     if rec == 0x17:
         tok = u32(pl[:4])
         sig = u16(pl[4:6])

@@ -39,7 +39,7 @@ SM_DEFINE_MODULE("sm_hsm")
 #endif
 
 #ifndef SM_HSM_TRACE_EVT_PROCESS
-#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) ((void)0)
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_, state_, result_) ((void)0)
 #endif
 
 #else // SM_HSM_TRACE_ENABLE
@@ -145,19 +145,24 @@ void SM_Hsm_dispatch_(SM_Hsm * const me,
     s = me->curr;
 
     SM_REQUIRE(s != (SM_StatePtr)0);
-    SM_HSM_TRACE_EVT_PROCESS(me, e);
     while (s != (SM_StatePtr)0) {
         ret = (*(SM_STATE_CAST_(s)->handler_))(me, e);
         switch (ret) {
             case SM_RET_HANDLED: {
+                SM_HSM_TRACE_EVT_PROCESS(me, e, s,
+                                         (unsigned char)SM_RET_HANDLED);
                 return;
             }
             case SM_RET_SUPER: {
+                SM_HSM_TRACE_EVT_PROCESS(me, e, s,
+                                         (unsigned char)SM_RET_SUPER);
                 s = SM_STATE_CAST_(s)->super;
                 break;
             }
             case SM_RET_TRAN:
             case SM_RET_HIST: {
+                SM_HSM_TRACE_EVT_PROCESS(me, e, s,
+                                         (unsigned char)ret);
                 SM_Hsm_transition_(me,
                                    s, me->next);
                 return;
@@ -170,6 +175,7 @@ void SM_Hsm_dispatch_(SM_Hsm * const me,
             }
         }
     }
+    SM_HSM_TRACE_EVT_PROCESS(me, e, SM_HSM_TOP, (unsigned char)4);
 }
 
 //............................................................................
