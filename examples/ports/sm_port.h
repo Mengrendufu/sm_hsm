@@ -23,9 +23,43 @@
 #define SM_ENSURE(cond_)        DBC_ENSURE(__LINE__, (cond_))
 
 // HSM trace port ============================================================
-// This example explicitly builds without semantic trace.
+// This example explicitly enables semantic trace and uses a pthread mutex
+// for the trace runtime critical sections.
 #ifndef SM_HSM_TRACE_ENABLE
-#define SM_HSM_TRACE_ENABLE 0
+#define SM_HSM_TRACE_ENABLE 1
+#endif // SM_HSM_TRACE_ENABLE
+
+#ifndef SM_SEMTRACE_ENABLE
+#define SM_SEMTRACE_ENABLE 1
+#endif // SM_SEMTRACE_ENABLE
+
+#include <pthread.h>
+
+extern pthread_mutex_t SM_SemTrace_critLock;
+
+#define SM_SEMTRACE_CRITICAL_SECTION_STAT
+#define SM_SEMTRACE_CRITICAL_SECTION_ENTRY() \
+    pthread_mutex_lock(&SM_SemTrace_critLock)
+#define SM_SEMTRACE_CRITICAL_SECTION_EXIT() \
+    pthread_mutex_unlock(&SM_SemTrace_critLock)
+
+#include "sm_semtrace.h"
+
+#if SM_HSM_TRACE_ENABLE
+
+#define SM_HSM_TRACE_TOP_INIT(me_, target_) \
+    SM_SEMTRACE_TOP_INIT((me_), (target_))
+#define SM_HSM_TRACE_INIT(me_, source_, target_) \
+    SM_SEMTRACE_INIT((me_), (source_), (target_))
+#define SM_HSM_TRACE_ENTRY(me_, state_) \
+    SM_SEMTRACE_ENTRY((me_), (state_))
+#define SM_HSM_TRACE_EXIT(me_, state_) \
+    SM_SEMTRACE_EXIT((me_), (state_))
+#define SM_HSM_TRACE_TRAN(me_, source_, target_) \
+    SM_SEMTRACE_TRAN((me_), (source_), (target_))
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) \
+    SM_SEMTRACE_EVT_PROCESS((me_), (*(uint16_t const *)(e_)))
+
 #endif // SM_HSM_TRACE_ENABLE
 
 // SM_Hsm port. ==============================================================

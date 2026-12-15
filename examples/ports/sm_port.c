@@ -7,17 +7,9 @@
 // To Public License, Version 2, as published by Sam Hocevar.
 // See http://www.wtfpl.net/ for more details.
 //============================================================================
-#ifndef SMHSMTST_PORT_H_
-#define SMHSMTST_PORT_H_
+#include <pthread.h>
 
-//============================================================================
 #include "sm_port.h"
 
 //============================================================================
-#include <stdint.h>
-#include <stdio.h>
-
-//============================================================================
-#include "bsp.h"
-
-#endif // SMHSMTST_PORT_H_
+pthread_mutex_t SM_SemTrace_critLock = PTHREAD_MUTEX_INITIALIZER;

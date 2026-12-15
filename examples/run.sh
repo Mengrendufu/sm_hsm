@@ -1,29 +1,29 @@
 #!/usr/bin/env bash
 set -eu
 
-SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
-EXAMPLES_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+EXAMPLES_DIR=$(cd "$(dirname "$0")" && pwd)
 REPO_DIR=$(cd "$EXAMPLES_DIR/.." && pwd)
 SEMTRACE_DIR=$(cd "$REPO_DIR/../sm_semtrace" && pwd)
 
-BIN="$SCRIPT_DIR/sm_hsm_smhsmtst_trace"
-TRACE_BIN="${1:-$SCRIPT_DIR/sm_trace.bin}"
-LOG_FILE="$SCRIPT_DIR/smhsmtst.log"
+BIN="$EXAMPLES_DIR/sm_hsm_smhsmtst_trace"
+TRACE_BIN="${1:-$EXAMPLES_DIR/sm_trace.bin}"
+LOG_FILE="$EXAMPLES_DIR/smhsmtst.log"
 
 cc -std=c99 -Wall -Wextra -pthread \
     -I"$REPO_DIR/include" \
-    -I"$EXAMPLES_DIR/include" \
-    -I"$SCRIPT_DIR/ports" \
+    -I"$EXAMPLES_DIR/application" \
+    -I"$EXAMPLES_DIR/bsp" \
     -I"$EXAMPLES_DIR/ports" \
     -I"$SEMTRACE_DIR/include" \
     "$REPO_DIR/src/sm_hsm.c" \
-    "$EXAMPLES_DIR/src/smhsmtst.c" \
-    "$EXAMPLES_DIR/src/bsp.c" \
-    "$SCRIPT_DIR/src/main.c" \
+    "$EXAMPLES_DIR/application/smhsmtst.c" \
+    "$EXAMPLES_DIR/application/main.c" \
+    "$EXAMPLES_DIR/bsp/bsp.c" \
+    "$EXAMPLES_DIR/ports/sm_port.c" \
     "$SEMTRACE_DIR/src/sm_semtrace.c" \
     -o "$BIN"
 
-"$BIN" "$TRACE_BIN" > "$LOG_FILE"
+"$BIN" > "$TRACE_BIN" 2> "$LOG_FILE"
 
 echo "trace: $TRACE_BIN"
 echo "log:   $LOG_FILE"

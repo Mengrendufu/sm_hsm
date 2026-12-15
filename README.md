@@ -2,7 +2,7 @@
 
 Lightweight hierarchical state machine (HSM) infrastructure for C, aimed at embedded targets and simple host-side validation.
 
-The optional low-level tracer lives in the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository. The base example (`examples/ports/sm_port.h`) explicitly builds without semantic trace; the dedicated semantic trace demo lives under `examples/sm_hsm_smhsmtst_trace/` and maps the optional HSM trace hooks to `sm_semtrace`.
+The optional low-level tracer lives in the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository. The example under `examples/` enables semantic trace and maps the optional HSM trace hooks to `sm_semtrace`.
 
 ## Highlights
 
@@ -20,23 +20,19 @@ sm_hsm/
 ├── src/
 │   └── sm_hsm.c      # HSM engine implementation
 ├── examples/
-│   ├── include/
-│   │   ├── bsp.h
+│   ├── application/
+│   │   ├── main.c
+│   │   ├── smhsmtst.c
 │   │   └── smhsmtst.h
+│   ├── bsp/
+│   │   ├── bsp.c
+│   │   └── bsp.h
 │   ├── ports/
 │   │   ├── dbc_assert.h
+│   │   ├── sm_port.c
 │   │   ├── sm_port.h
 │   │   └── smhsmtst_port.h
-│   ├── src/
-│   │   ├── bsp.c
-│   │   └── smhsmtst.c
-│   └── sm_hsm_smhsmtst_trace/
-│       ├── ports/
-│       │   ├── sm_port.h
-│       │   └── smhsmtst_port.h
-│       ├── src/
-│       │   └── main.c
-│       └── run.sh
+│   └── run.sh
 
 ├── LICENSE
 └── README.md
@@ -77,7 +73,7 @@ macros.
 
 The host port in `examples/ports/sm_port.h` includes the QuantumLeaps
 [`dbc_assert.h`](https://github.com/QuantumLeaps/DBC-for-embedded-C) and maps
-the `SM_*` macros onto `DBC_*`. `examples/src/bsp.c` implements
+the `SM_*` macros onto `DBC_*`. `examples/bsp/bsp.c` implements
 `DBC_fault_handler()`.
 
 ## Quick start
@@ -93,30 +89,30 @@ There is no build system in this repository yet, so integration is intentionally
 
 ## Host-side validation notes
 
-The repository already contains a desktop-friendly port in `examples/ports/sm_port.h` and a sample nested state machine in `examples/src/smhsmtst.c`.
+The repository already contains a desktop-friendly port in `examples/ports/sm_port.h` and a sample nested state machine in `examples/application/smhsmtst.c`.
 
 The following object builds were verified on a GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c examples/src/smhsmtst.c
+gcc -std=c99 -Wall -Wextra -pthread -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -c src/sm_hsm.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -c examples/application/smhsmtst.c
 ```
 
 ### Semantic trace demo
 
-The dedicated trace demo under `examples/sm_hsm_smhsmtst_trace/` enables `SM_HSM_TRACE_ENABLE` and `SM_SEMTRACE_ENABLE`. It runs `SmHsmTst_test()` and a `SM_SemTrace_idle()` pump thread concurrently, using a pthread mutex for the trace runtime critical sections, and writes raw framed trace bytes to `sm_trace.bin`:
+The example enables `SM_HSM_TRACE_ENABLE` and `SM_SEMTRACE_ENABLE`. It runs `SmHsmTst_test()` and a `SM_SemTrace_idle()` pump thread concurrently, using a pthread mutex for the trace runtime critical sections, and writes raw framed trace bytes to `sm_trace.bin`:
 
 ```bash
-./examples/sm_hsm_smhsmtst_trace/run.sh
+./examples/run.sh
 ```
 
-The script builds the demo, runs it, prints a decoded summary of the trace frames, and leaves the raw stream in `examples/sm_hsm_smhsmtst_trace/sm_trace.bin`.
+The script builds the example, runs it, prints a decoded summary of the trace frames, and leaves the raw stream in `examples/sm_trace.bin`.
 
-`examples/src/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).
+`examples/bsp/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).
 
 ## Example statechart in `examples/`
 
-`examples/src/smhsmtst.c` demonstrates a multi-level hierarchical state machine with states such as:
+`examples/application/smhsmtst.c` demonstrates a multi-level hierarchical state machine with states such as:
 
 - `s`
 - `s1`
@@ -182,7 +178,7 @@ stateDiagram-v2
 
 #### 3. Abstract-to-test mapping
 
-| Abstract role | Meaning in the pattern | Concrete symbol in `examples/src/smhsmtst.c` |
+| Abstract role | Meaning in the pattern | Concrete symbol in `examples/application/smhsmtst.c` |
 |---|---|---|
 | `Class` | containing object that owns `SM_Hsm` and user data | `SmHsmTst` |
 | `Parent` | top-level composite state | `SmHsmTst_s` |

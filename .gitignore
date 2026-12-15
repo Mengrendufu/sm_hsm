@@ -56,6 +56,6 @@ dkms.conf
 ._tmp
 
 # Trace demo outputs
-examples/sm_hsm_smhsmtst_trace/sm_hsm_smhsmtst_trace
-examples/sm_hsm_smhsmtst_trace/sm_trace.bin
-examples/sm_hsm_smhsmtst_trace/smhsmtst.log
+examples/sm_hsm_smhsmtst_trace
+examples/sm_trace.bin
+examples/smhsmtst.log
