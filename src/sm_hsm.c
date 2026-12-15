@@ -64,7 +64,9 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     target = (*((SM_InitHandler)(initial_)))(me);
     SM_ENSURE(target != (SM_StatePtr)0);
-    SM_HSM_TRACE_TOP_INIT(me, target);
+    if (me->curr == SM_HSM_TOP) {
+        SM_HSM_TRACE_TOP_INIT(me, target);
+    }
 
     ip = -1;
     s = target;
