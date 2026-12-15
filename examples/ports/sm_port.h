@@ -29,40 +29,27 @@
 #define SM_HSM_TRACE_ENABLE 1
 #endif
 
+#if SM_HSM_TRACE_ENABLE
+#define SM_SEMTRACE_LOCAL_FILTER_ON_(obj_, class_) \
+    ((((SM_Hsm const *)(obj_))->traceFilter & (class_)) != 0u)
+#endif
+
 #include "sm_semtrace.h"
 
 #if SM_HSM_TRACE_ENABLE
 
-#define SM_HSM_TRACE_TOP_INIT(me_, target_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_INIT) != 0u) { \
-        SM_SEMTRACE_TOP_INIT((me_), (target_)); \
-    } \
-} while (0)
-#define SM_HSM_TRACE_INIT(me_, source_, target_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_INIT) != 0u) { \
-        SM_SEMTRACE_INIT((me_), (source_), (target_)); \
-    } \
-} while (0)
-#define SM_HSM_TRACE_ENTRY(me_, state_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_ENTRY) != 0u) { \
-        SM_SEMTRACE_ENTRY((me_), (state_)); \
-    } \
-} while (0)
-#define SM_HSM_TRACE_EXIT(me_, state_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_EXIT) != 0u) { \
-        SM_SEMTRACE_EXIT((me_), (state_)); \
-    } \
-} while (0)
-#define SM_HSM_TRACE_TRAN(me_, source_, target_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_TRAN) != 0u) { \
-        SM_SEMTRACE_TRAN((me_), (source_), (target_)); \
-    } \
-} while (0)
-#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) do { \
-    if (((me_)->traceFilter & SM_SEMTRACE_FILTER_EVT_PROCESS) != 0u) { \
-        SM_SEMTRACE_EVT_PROCESS((me_), (*(uint16_t const *)(e_))); \
-    } \
-} while (0)
+#define SM_HSM_TRACE_TOP_INIT(me_, target_) \
+    SM_SEMTRACE_TOP_INIT((me_), (target_))
+#define SM_HSM_TRACE_INIT(me_, source_, target_) \
+    SM_SEMTRACE_INIT((me_), (source_), (target_))
+#define SM_HSM_TRACE_ENTRY(me_, state_) \
+    SM_SEMTRACE_ENTRY((me_), (state_))
+#define SM_HSM_TRACE_EXIT(me_, state_) \
+    SM_SEMTRACE_EXIT((me_), (state_))
+#define SM_HSM_TRACE_TRAN(me_, source_, target_) \
+    SM_SEMTRACE_TRAN((me_), (source_), (target_))
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) \
+    SM_SEMTRACE_EVT_PROCESS((me_), (*(uint16_t const *)(e_)))
 
 #endif // SM_HSM_TRACE_ENABLE
 
