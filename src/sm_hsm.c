@@ -16,6 +16,10 @@ SM_DEFINE_MODULE("sm_hsm")
 //============================================================================
 // Optional HSM trace hooks; a port may override these macros.
 
+#ifndef SM_HSM_TRACE_TOP_INIT
+#define SM_HSM_TRACE_TOP_INIT(me_, target_) ((void)0)
+#endif
+
 #ifndef SM_HSM_TRACE_INIT
 #define SM_HSM_TRACE_INIT(me_, source_, target_) ((void)0)
 #endif
@@ -60,7 +64,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     target = (*((SM_InitHandler)(initial_)))(me);
     SM_ENSURE(target != (SM_StatePtr)0);
-    SM_HSM_TRACE_INIT(me, SM_HSM_TOP, target);
+    SM_HSM_TRACE_TOP_INIT(me, target);
 
     ip = -1;
     s = target;

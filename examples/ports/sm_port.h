@@ -27,6 +27,8 @@
 // directory must be on the compiler include path.
 #include "sm_semtrace.h"
 
+#define SM_HSM_TRACE_TOP_INIT(me_, target_) \
+    SM_SEMTRACE_TOP_INIT((me_), (target_))
 #define SM_HSM_TRACE_INIT(me_, source_, target_) \
     SM_SEMTRACE_INIT((me_), (source_), (target_))
 #define SM_HSM_TRACE_ENTRY(me_, state_) \
