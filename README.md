@@ -2,7 +2,7 @@
 
 Lightweight hierarchical state machine (HSM) infrastructure for C, aimed at embedded targets and simple host-side validation.
 
-The optional tracer has moved to the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository.
+The optional low-level tracer lives in the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository. The example port (`examples/ports/sm_port.h`) also maps the optional HSM trace hooks to `sm_semtrace`.
 
 ## Highlights
 
@@ -90,8 +90,8 @@ The repository already contains a desktop-friendly port in `examples/ports/sm_po
 The following object builds were verified on a GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c examples/src/smhsmtst.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -I../sm_semtrace/include -c src/sm_hsm.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -I../sm_semtrace/include -c examples/src/smhsmtst.c
 ```
 
 `examples/src/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).

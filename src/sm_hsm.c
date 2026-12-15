@@ -13,6 +13,29 @@
 //============================================================================
 SM_DEFINE_MODULE("sm_hsm")
 
+//============================================================================
+// Optional HSM trace hooks; a port may override these macros.
+
+#ifndef SM_HSM_TRACE_INIT
+#define SM_HSM_TRACE_INIT(me_, state_) ((void)0)
+#endif
+
+#ifndef SM_HSM_TRACE_ENTRY
+#define SM_HSM_TRACE_ENTRY(me_, state_) ((void)0)
+#endif
+
+#ifndef SM_HSM_TRACE_EXIT
+#define SM_HSM_TRACE_EXIT(me_, state_) ((void)0)
+#endif
+
+#ifndef SM_HSM_TRACE_TRAN
+#define SM_HSM_TRACE_TRAN(me_, source_, target_) ((void)0)
+#endif
+
+#ifndef SM_HSM_TRACE_EVT_PROCESS
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) ((void)0)
+#endif
+
 //............................................................................
 // SM_StatePtr carries SM_HSM_ROM (const on host, const code on C51).
 // The explicit cast pins the pointer's storage space so C51 uses
@@ -37,6 +60,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     target = (*((SM_InitHandler)(initial_)))(me);
     SM_ENSURE(target != (SM_StatePtr)0);
+    SM_HSM_TRACE_INIT(me, target);
 
     ip = -1;
     s = target;
@@ -48,6 +72,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     while (ip >= 0) {
         s = SM_STATE_CAST_(path[ip]);
+        SM_HSM_TRACE_ENTRY(me, s);
         if (s->entry_) {
             (*s->entry_)(me);
         }
@@ -60,6 +85,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
     while (SM_STATE_CAST_(me->curr)->init_ != (SM_InitHandler)0) {
         target = (*(SM_STATE_CAST_(me->curr)->init_))(me);
         SM_ENSURE(target != (SM_StatePtr)0);
+        SM_HSM_TRACE_INIT(me, target);
         ip = -1;
         s = target;
         while (s != (SM_StatePtr)0 && s != me->curr) {
@@ -71,6 +97,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
         for (i = ip; i >= 0; --i) {
             s = SM_STATE_CAST_(path[i]);
             me->curr = s;
+            SM_HSM_TRACE_ENTRY(me, s);
             if (s->entry_) {
                 (*s->entry_)(me);
             }
@@ -92,6 +119,7 @@ void SM_Hsm_dispatch_(SM_Hsm * const me,
     s = me->curr;
 
     SM_REQUIRE(s != (SM_StatePtr)0);
+    SM_HSM_TRACE_EVT_PROCESS(me, e);
     while (s != (SM_StatePtr)0) {
         ret = (*(SM_STATE_CAST_(s)->handler_))(me, e);
         switch (ret) {
@@ -133,6 +161,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
     SM_REQUIRE(me != (SM_Hsm *)0);
     SM_REQUIRE(SM_STATE_CAST_(source) != (SM_StatePtr)0);
     SM_REQUIRE(SM_STATE_CAST_(target) != (SM_StatePtr)0);
+    SM_HSM_TRACE_TRAN(me, source, target);
 
     path[0] = target;
 
@@ -140,6 +169,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
     s = me->curr;
     while (s != source) {
         SM_REQUIRE(s != (SM_StatePtr)0);
+        SM_HSM_TRACE_EXIT(me, s);
         if (SM_STATE_CAST_(s)->exit_) {
             (*(SM_STATE_CAST_(s)->exit_))(me);
         }
@@ -150,6 +180,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
     // --- Simple transitions ---
     if (source == target) {
         // (a) Self-transition: exit source, enter from target->super down.
+        SM_HSM_TRACE_EXIT(me, source);
         if (SM_STATE_CAST_(source)->exit_) {
             (*(SM_STATE_CAST_(source)->exit_))(me);
         }
@@ -161,12 +192,14 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
         SM_STATE_CAST_(source)->super == SM_STATE_CAST_(target)->super
     ) {
         // (c) Same parent: exit source, enter target.
+        SM_HSM_TRACE_EXIT(me, source);
         if (SM_STATE_CAST_(source)->exit_) {
             (*(SM_STATE_CAST_(source)->exit_))(me);
         }
         i = 1;
     } else if (SM_STATE_CAST_(source)->super == target) {
         // (d) target is source's parent: exit source, no entry.
+        SM_HSM_TRACE_EXIT(me, source);
         if (SM_STATE_CAST_(source)->exit_) {
             (*(SM_STATE_CAST_(source)->exit_))(me);
         }
@@ -195,6 +228,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
             if (bLCAFound) {
                 break;
             }
+            SM_HSM_TRACE_EXIT(me, s);
             if (SM_STATE_CAST_(s)->exit_) {
                 (*(SM_STATE_CAST_(s)->exit_))(me);
             }
@@ -208,6 +242,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
 
     while (--i >= 0) {
         s = SM_STATE_CAST_(path[i]);
+        SM_HSM_TRACE_ENTRY(me, s);
         if (s->entry_) {
             (*s->entry_)(me);
         }
@@ -217,6 +252,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
     while (SM_STATE_CAST_(me->curr)->init_ != (SM_InitHandler)0) {
         target = (*(SM_STATE_CAST_(me->curr)->init_))(me);
         SM_ENSURE(target != (SM_StatePtr)0);
+        SM_HSM_TRACE_INIT(me, target);
         ip = -1;
         s = target;
         while (s != (SM_StatePtr)0 && s != me->curr) {
@@ -228,6 +264,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
         for (i = ip; i >= 0; --i) {
             s = SM_STATE_CAST_(path[i]);
             me->curr = s;
+            SM_HSM_TRACE_ENTRY(me, s);
             if (s->entry_) {
                 (*s->entry_)(me);
             }
