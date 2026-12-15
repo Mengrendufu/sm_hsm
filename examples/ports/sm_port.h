@@ -30,8 +30,8 @@
 #endif
 
 #if SM_HSM_TRACE_ENABLE
-#define SM_SEMTRACE_LOCAL_FILTER_ON_(obj_, class_) \
-    ((((SM_Hsm const *)(obj_))->traceFilter & (class_)) != 0u)
+#define SM_SEMTRACE_LOCAL_FILTER_MASK_(obj_) \
+    ((unsigned char)(((SM_Hsm const *)(obj_))->traceFilter))
 #endif
 
 #include "sm_semtrace.h"
