@@ -94,19 +94,19 @@ The repository already contains a desktop-friendly port in `examples/ports/sm_po
 The following object builds were verified on a GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -pthread -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -c examples/application/smhsmtst.c
+gcc -std=c99 -Wall -Wextra -pthread -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -I../sm_semtrace/sm_hdlc/include -c src/sm_hsm.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/application -Iexamples/bsp -Iexamples/ports -I../sm_semtrace/include -I../sm_semtrace/sm_hdlc/include -c examples/application/smhsmtst.c
 ```
 
 ### Semantic trace demo
 
-The example enables `SM_HSM_TRACE_ENABLE` and `SM_SEMTRACE_ENABLE`. It runs `SmHsmTst_test()` and a `SM_SemTrace_idle()` pump thread concurrently, using a pthread mutex for the trace runtime critical sections, and writes raw framed trace bytes to `sm_trace.bin`:
+The example enables `SM_HSM_TRACE_ENABLE` and `SM_SEMTRACE_ENABLE`. It runs `SmHsmTst_test()` and a `SM_SemTrace_idle()` pump thread concurrently, using a pthread mutex for the trace runtime critical sections. The BSP delivers each completed HDLC frame as one UDP datagram to `127.0.0.1:55000`; `run.sh` starts a local receiver and writes the reassembled stream to `sm_trace.bin`:
 
 ```bash
 ./examples/run.sh
 ```
 
-The script builds the example, runs it, prints a decoded summary of the trace frames, and leaves the raw stream in `examples/sm_trace.bin`.
+The script builds the example, runs the UDP receiver and demo, prints a decoded summary of the trace frames, and leaves the raw stream in `examples/sm_trace.bin`.
 
 `examples/bsp/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).
 

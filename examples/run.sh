@@ -27,12 +27,56 @@ cc -std=c99 -Wall -Wextra -pthread \
     "$SEMTRACE_DIR/sm_hdlc/src/hdlc_framing.c" \
     -o "$BIN"
 
-"$BIN" > "$TRACE_BIN" 2> "$LOG_FILE"
+READY_FILE="$EXAMPLES_DIR/.udp_ready"
+rm -f "$READY_FILE" "$TRACE_BIN"
+RECV_PID=
+cleanup() {
+    if [ -n "$RECV_PID" ]; then
+        kill "$RECV_PID" 2>/dev/null || true
+    fi
+    rm -f "$READY_FILE"
+}
+trap cleanup EXIT
+
+python3 - "$TRACE_BIN" "$READY_FILE" <<'PY' &
+import socket
+import sys
+
+trace_path = sys.argv[1]
+ready_path = sys.argv[2]
+
+s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+s.bind(("127.0.0.1", 55000))
+with open(ready_path, "w") as f:
+    f.write("1")
+s.settimeout(0.5)
+with open(trace_path, "wb") as out:
+    while True:
+        try:
+            data, _ = s.recvfrom(2048)
+        except socket.timeout:
+            break
+        out.write(data)
+s.close()
+PY
+RECV_PID=$!
+
+for _ in $(seq 1 100); do
+    if [ -f "$READY_FILE" ]; then
+        break
+    fi
+    sleep 0.02
+done
+
+"$BIN" > /dev/null 2> "$LOG_FILE"
+wait "$RECV_PID"
+RECV_PID=
+rm -f "$READY_FILE"
+trap - EXIT
 
 echo "trace: $TRACE_BIN"
 echo "log:   $LOG_FILE"
 echo "---- decoded trace (first 40 frames) ----"
-
 python3 - "$TRACE_BIN" <<'PY'
 import sys
 from collections import Counter
