@@ -31,6 +31,10 @@
 #define SM_HSM_TRACE_ENABLE 0
 #endif // SM_HSM_TRACE_ENABLE
 
+#if SM_HSM_TRACE_ENABLE
+#include "sm_semtrace.h"
+#endif // SM_HSM_TRACE_ENABLE
+
 //! @endcond
 
 //============================================================================
@@ -82,7 +86,7 @@ typedef struct SM_Hsm {
     SM_StatePtr curr; //!< @private @memberof SM_Hsm
     SM_StatePtr next; //!< @private @memberof SM_Hsm
 #if SM_HSM_TRACE_ENABLE
-    unsigned char traceFilter; //!< @protected @memberof SM_Hsm
+    unsigned char SM_SEMTRACE_FILTER_FIELD; //!< @protected @memberof SM_Hsm
 #endif // SM_HSM_TRACE_ENABLE
 } SM_Hsm;
 

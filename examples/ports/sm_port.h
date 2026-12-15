@@ -29,11 +29,6 @@
 #define SM_HSM_TRACE_ENABLE 1
 #endif
 
-#if SM_HSM_TRACE_ENABLE
-#define SM_SEMTRACE_LOCAL_FILTER_MASK_(obj_) \
-    ((unsigned char)(((SM_Hsm const *)(obj_))->traceFilter))
-#endif
-
 #include "sm_semtrace.h"
 
 #if SM_HSM_TRACE_ENABLE

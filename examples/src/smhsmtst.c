@@ -170,7 +170,7 @@ static void SmHsmTst_ctor(void) {
     me->foo = false;
 
 #if SM_HSM_TRACE_ENABLE
-    me->sm_hsm_.traceFilter = (unsigned char)SM_SEMTRACE_FILTER_ALL;
+    me->sm_hsm_.SM_SEMTRACE_FILTER_FIELD = (unsigned char)SM_SEMTRACE_FILTER_ALL;
 #endif
 }
 
