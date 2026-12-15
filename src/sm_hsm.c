@@ -17,7 +17,7 @@ SM_DEFINE_MODULE("sm_hsm")
 // Optional HSM trace hooks; a port may override these macros.
 
 #ifndef SM_HSM_TRACE_INIT
-#define SM_HSM_TRACE_INIT(me_, state_) ((void)0)
+#define SM_HSM_TRACE_INIT(me_, source_, target_) ((void)0)
 #endif
 
 #ifndef SM_HSM_TRACE_ENTRY
@@ -60,7 +60,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     target = (*((SM_InitHandler)(initial_)))(me);
     SM_ENSURE(target != (SM_StatePtr)0);
-    SM_HSM_TRACE_INIT(me, target);
+    SM_HSM_TRACE_INIT(me, SM_HSM_TOP, target);
 
     ip = -1;
     s = target;
@@ -85,7 +85,7 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
     while (SM_STATE_CAST_(me->curr)->init_ != (SM_InitHandler)0) {
         target = (*(SM_STATE_CAST_(me->curr)->init_))(me);
         SM_ENSURE(target != (SM_StatePtr)0);
-        SM_HSM_TRACE_INIT(me, target);
+        SM_HSM_TRACE_INIT(me, SM_STATE_CAST_(me->curr), target);
         ip = -1;
         s = target;
         while (s != (SM_StatePtr)0 && s != me->curr) {
@@ -252,7 +252,7 @@ static void SM_Hsm_transition_(SM_Hsm * const me,
     while (SM_STATE_CAST_(me->curr)->init_ != (SM_InitHandler)0) {
         target = (*(SM_STATE_CAST_(me->curr)->init_))(me);
         SM_ENSURE(target != (SM_StatePtr)0);
-        SM_HSM_TRACE_INIT(me, target);
+        SM_HSM_TRACE_INIT(me, SM_STATE_CAST_(me->curr), target);
         ip = -1;
         s = target;
         while (s != (SM_StatePtr)0 && s != me->curr) {
