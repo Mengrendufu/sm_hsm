@@ -156,49 +156,67 @@ def sname(tok):
 def signame(obj, sig):
     return sigs.get((obj, sig), "0x%04X" % sig)
 
+def fmt(seq, name, fields):
+    return "====[%u]====%s====%s====" % (seq, name, "====".join(fields))
+
 def describe(raw):
     seq, rec, ln = raw[0], raw[1], raw[2]
     pl = raw[3:-1]
     name = REC_NAMES.get(rec, "REC_%02X" % rec)
     if rec == 0x10:
         tok = u32(pl[:4])
-        return "[%3u] %-11s obj=%s name=%s" % (
-            seq, name, oname(tok), pl[4:].decode("ascii", "replace"))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "name=%s" % pl[4:].decode("ascii", "replace")])
     if rec == 0x11:
         tok = u32(pl[:4])
-        return "[%3u] %-11s state=%s name=%s" % (
-            seq, name, sname(tok), pl[4:].decode("ascii", "replace"))
+        return fmt(seq, name, [
+            "state=%s" % sname(tok),
+            "name=%s" % pl[4:].decode("ascii", "replace")])
     if rec == 0x12:
         tok = u32(pl[:4])
         sig = u16(pl[4:6])
-        return "[%3u] %-11s obj=%s sig=0x%04X name=%s" % (
-            seq, name, oname(tok), sig, pl[6:].decode("ascii", "replace"))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "sig=0x%04X" % sig,
+            "name=%s" % pl[6:].decode("ascii", "replace")])
     if rec == 0x18:
         tok = u32(pl[:4])
         tgt = u32(pl[4:8])
-        return "[%3u] %-11s obj=%s target=%s" % (seq, name, oname(tok), sname(tgt))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "target=%s" % sname(tgt)])
     if rec == 0x13:
         tok = u32(pl[:4])
         src = u32(pl[4:8])
         tgt = u32(pl[8:12])
-        return "[%3u] %-11s obj=%s %s -> %s" % (
-            seq, name, oname(tok), sname(src), sname(tgt))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "source=%s" % sname(src),
+            "target=%s" % sname(tgt)])
     if rec in (0x14, 0x15):
         tok = u32(pl[:4])
         st = u32(pl[4:8])
-        return "[%3u] %-11s obj=%s state=%s" % (seq, name, oname(tok), sname(st))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "state=%s" % sname(st)])
     if rec == 0x16:
         tok = u32(pl[:4])
         src = u32(pl[4:8])
         tgt = u32(pl[8:12])
-        return "[%3u] %-11s obj=%s %s -> %s" % (
-            seq, name, oname(tok), sname(src), sname(tgt))
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "source=%s" % sname(src),
+            "target=%s" % sname(tgt)])
     if rec == 0x17:
         tok = u32(pl[:4])
         sig = u16(pl[4:6])
-        return "[%3u] %-11s obj=%s sig=%s" % (
-            seq, name, oname(tok), signame(tok, sig))
-    return "[%3u] %-11s len=%u payload=%s" % (seq, name, ln, pl.hex())
+        return fmt(seq, name, [
+            "obj=%s" % oname(tok),
+            "sig=%s" % signame(tok, sig)])
+    return fmt(seq, name, [
+        "len=%u" % ln,
+        "payload=%s" % pl.hex()])
 
 print("frames=%u bad=%u bytes=%u" % (len(good), bad, len(data)))
 counts = Counter(raw[1] for raw in good)
