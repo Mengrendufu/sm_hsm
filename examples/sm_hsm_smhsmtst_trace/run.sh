@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+set -eu
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+EXAMPLES_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
+REPO_DIR=$(cd "$EXAMPLES_DIR/.." && pwd)
+SEMTRACE_DIR=$(cd "$REPO_DIR/../sm_semtrace" && pwd)
+
+BIN="$SCRIPT_DIR/sm_hsm_smhsmtst_trace"
+TRACE_BIN="${1:-$SCRIPT_DIR/sm_trace.bin}"
+LOG_FILE="$SCRIPT_DIR/smhsmtst.log"
+
+cc -std=c99 -Wall -Wextra -pthread \
+    -I"$REPO_DIR/include" \
+    -I"$EXAMPLES_DIR/include" \
+    -I"$SCRIPT_DIR/ports" \
+    -I"$EXAMPLES_DIR/ports" \
+    -I"$SEMTRACE_DIR/include" \
+    "$REPO_DIR/src/sm_hsm.c" \
+    "$EXAMPLES_DIR/src/smhsmtst.c" \
+    "$EXAMPLES_DIR/src/bsp.c" \
+    "$SCRIPT_DIR/src/main.c" \
+    "$SEMTRACE_DIR/src/sm_semtrace.c" \
+    -o "$BIN"
+
+"$BIN" "$TRACE_BIN" > "$LOG_FILE"
+
+echo "trace: $TRACE_BIN"
+echo "log:   $LOG_FILE"
+echo "---- decoded trace (first 40 frames) ----"
+
+python3 - "$TRACE_BIN" <<'PY'
+import sys
+from collections import Counter
+
+REC_NAMES = {
+    0x10: "REG_OBJ",
+    0x11: "REG_STATE",
+    0x12: "REG_SIG",
+    0x13: "INIT",
+    0x14: "ENTRY",
+    0x15: "EXIT",
+    0x16: "TRAN",
+    0x17: "EVT_PROCESS",
+    0x18: "TOP_INIT",
+}
+
+data = open(sys.argv[1], "rb").read()
+frames = []
+i = 0
+n = len(data)
+while i < n:
+    if data[i] != 0x7E:
+        i += 1
+        continue
+    j = i + 1
+    raw = bytearray()
+    while j < n and data[j] != 0x7E:
+        b = data[j]
+        if b == 0x7D:
+            j += 1
+            if j >= n:
+                break
+            raw.append(data[j] ^ 0x20)
+        else:
+            raw.append(b)
+        j += 1
+    if j < n and len(raw) >= 4:
+        frames.append(bytes(raw))
+    i = j + 1
+
+good = []
+bad = 0
+for raw in frames:
+    if len(raw) != 3 + raw[2] + 1:
+        bad += 1
+        continue
+    if ((sum(raw[:-1]) + raw[-1]) & 0xFF) != 0xFF:
+        bad += 1
+        continue
+    good.append(raw)
+
+def u32(b):
+    return int.from_bytes(b, "big")
+
+def u16(b):
+    return int.from_bytes(b, "big")
+
+objs = {}
+states = {}
+sigs = {}
+for raw in good:
+    rec = raw[1]
+    pl = raw[3:-1]
+    if rec == 0x10:
+        objs[u32(pl[:4])] = pl[4:].decode("ascii", "replace")
+    elif rec == 0x11:
+        states[u32(pl[:4])] = pl[4:].decode("ascii", "replace")
+    elif rec == 0x12:
+        sigs[(u32(pl[:4]), u16(pl[4:6]))] = pl[6:].decode("ascii", "replace")
+
+def oname(tok):
+    return objs.get(tok, "0x%08X" % tok)
+
+def sname(tok):
+    return "TOP" if tok == 0 else states.get(tok, "0x%08X" % tok)
+
+def signame(obj, sig):
+    return sigs.get((obj, sig), "0x%04X" % sig)
+
+def describe(raw):
+    seq, rec, ln = raw[0], raw[1], raw[2]
+    pl = raw[3:-1]
+    name = REC_NAMES.get(rec, "REC_%02X" % rec)
+    if rec == 0x10:
+        tok = u32(pl[:4])
+        return "[%3u] %-11s obj=%s name=%s" % (
+            seq, name, oname(tok), pl[4:].decode("ascii", "replace"))
+    if rec == 0x11:
+        tok = u32(pl[:4])
+        return "[%3u] %-11s state=%s name=%s" % (
+            seq, name, sname(tok), pl[4:].decode("ascii", "replace"))
+    if rec == 0x12:
+        tok = u32(pl[:4])
+        sig = u16(pl[4:6])
+        return "[%3u] %-11s obj=%s sig=0x%04X name=%s" % (
+            seq, name, oname(tok), sig, pl[6:].decode("ascii", "replace"))
+    if rec == 0x18:
+        tok = u32(pl[:4])
+        tgt = u32(pl[4:8])
+        return "[%3u] %-11s obj=%s target=%s" % (seq, name, oname(tok), sname(tgt))
+    if rec == 0x13:
+        tok = u32(pl[:4])
+        src = u32(pl[4:8])
+        tgt = u32(pl[8:12])
+        return "[%3u] %-11s obj=%s %s -> %s" % (
+            seq, name, oname(tok), sname(src), sname(tgt))
+    if rec in (0x14, 0x15):
+        tok = u32(pl[:4])
+        st = u32(pl[4:8])
+        return "[%3u] %-11s obj=%s state=%s" % (seq, name, oname(tok), sname(st))
+    if rec == 0x16:
+        tok = u32(pl[:4])
+        src = u32(pl[4:8])
+        tgt = u32(pl[8:12])
+        return "[%3u] %-11s obj=%s %s -> %s" % (
+            seq, name, oname(tok), sname(src), sname(tgt))
+    if rec == 0x17:
+        tok = u32(pl[:4])
+        sig = u16(pl[4:6])
+        return "[%3u] %-11s obj=%s sig=%s" % (
+            seq, name, oname(tok), signame(tok, sig))
+    return "[%3u] %-11s len=%u payload=%s" % (seq, name, ln, pl.hex())
+
+print("frames=%u bad=%u bytes=%u" % (len(good), bad, len(data)))
+counts = Counter(raw[1] for raw in good)
+print("counts:", " ".join(
+    "%s=%u" % (REC_NAMES.get(k, "0x%02X" % k), counts[k])
+    for k in sorted(counts)))
+for raw in good[:40]:
+    print(describe(raw))
+if len(good) > 40:
+    print("... %u more frames in %s" % (len(good) - 40, sys.argv[1]))
+PY

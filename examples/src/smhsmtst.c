@@ -171,6 +171,31 @@ static void SmHsmTst_ctor(void) {
 
 #if SM_HSM_TRACE_ENABLE
     me->sm_hsm_.SM_SEMTRACE_FILTER_FIELD = (unsigned char)SM_SEMTRACE_FILTER_ALL;
+    SM_SEMTRACE_REG_OBJ(&me->sm_hsm_, SmHsmTst_inst);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s1, SmHsmTst_s1);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s11, SmHsmTst_s11);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s12, SmHsmTst_s12);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s2, SmHsmTst_s2);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s21, SmHsmTst_s21);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s22, SmHsmTst_s22);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s221, SmHsmTst_s221);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s222, SmHsmTst_s222);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, A_SIG, A_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, B_SIG, B_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, C_SIG, C_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, D_SIG, D_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, E_SIG, E_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, F_SIG, F_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, G_SIG, G_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, H_SIG, H_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, I_SIG, I_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, J_SIG, J_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, K_SIG, K_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, L_SIG, L_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, M_SIG, M_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, N_SIG, N_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, O_SIG, O_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, P_SIG, P_SIG);
 #endif
 }
 

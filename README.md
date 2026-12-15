@@ -2,7 +2,7 @@
 
 Lightweight hierarchical state machine (HSM) infrastructure for C, aimed at embedded targets and simple host-side validation.
 
-The optional low-level tracer lives in the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository. The example port (`examples/ports/sm_port.h`) also maps the optional HSM trace hooks to `sm_semtrace`.
+The optional low-level tracer lives in the standalone [`sm_tracer_lib`](https://github.com/Mengrendufu/sm_tracer_lib) repository. The base example (`examples/ports/sm_port.h`) explicitly builds without semantic trace; the dedicated semantic trace demo lives under `examples/sm_hsm_smhsmtst_trace/` and maps the optional HSM trace hooks to `sm_semtrace`.
 
 ## Highlights
 
@@ -27,9 +27,17 @@ sm_hsm/
 │   │   ├── dbc_assert.h
 │   │   ├── sm_port.h
 │   │   └── smhsmtst_port.h
-│   └── src/
-│       ├── bsp.c
-│       └── smhsmtst.c
+│   ├── src/
+│   │   ├── bsp.c
+│   │   └── smhsmtst.c
+│   └── sm_hsm_smhsmtst_trace/
+│       ├── ports/
+│       │   ├── sm_port.h
+│       │   └── smhsmtst_port.h
+│       ├── src/
+│       │   └── main.c
+│       └── run.sh
+
 ├── LICENSE
 └── README.md
 ```
@@ -90,9 +98,19 @@ The repository already contains a desktop-friendly port in `examples/ports/sm_po
 The following object builds were verified on a GCC-like toolchain:
 
 ```bash
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -I../sm_semtrace/include -c src/sm_hsm.c
-gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -I../sm_semtrace/include -c examples/src/smhsmtst.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c src/sm_hsm.c
+gcc -std=c99 -Wall -Wextra -Iinclude -Iexamples/include -Iexamples/ports -c examples/src/smhsmtst.c
 ```
+
+### Semantic trace demo
+
+The dedicated trace demo under `examples/sm_hsm_smhsmtst_trace/` enables `SM_HSM_TRACE_ENABLE` and `SM_SEMTRACE_ENABLE`. It runs `SmHsmTst_test()` and a `SM_SemTrace_idle()` pump thread concurrently, using a pthread mutex for the trace runtime critical sections, and writes raw framed trace bytes to `sm_trace.bin`:
+
+```bash
+./examples/sm_hsm_smhsmtst_trace/run.sh
+```
+
+The script builds the demo, runs it, prints a decoded summary of the trace frames, and leaves the raw stream in `examples/sm_hsm_smhsmtst_trace/sm_trace.bin`.
 
 `examples/src/bsp.c` is still useful as a reference BSP stub: it implements `DBC_fault_handler()` for the host port. `examples/ports/dbc_assert.h` is vendored from QuantumLeaps DBC-for-embedded-C (MIT).
 
