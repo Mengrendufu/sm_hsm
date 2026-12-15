@@ -14,7 +14,9 @@
 SM_DEFINE_MODULE("sm_hsm")
 
 //============================================================================
-// Optional HSM trace hooks; a port may override these macros.
+// Optional HSM trace hooks; SM_HSM_TRACE_ENABLE is the authoritative switch.
+
+#if SM_HSM_TRACE_ENABLE
 
 #ifndef SM_HSM_TRACE_TOP_INIT
 #define SM_HSM_TRACE_TOP_INIT(me_, target_) ((void)0)
@@ -39,6 +41,24 @@ SM_DEFINE_MODULE("sm_hsm")
 #ifndef SM_HSM_TRACE_EVT_PROCESS
 #define SM_HSM_TRACE_EVT_PROCESS(me_, e_) ((void)0)
 #endif
+
+#else // SM_HSM_TRACE_ENABLE
+
+#undef SM_HSM_TRACE_TOP_INIT
+#undef SM_HSM_TRACE_INIT
+#undef SM_HSM_TRACE_ENTRY
+#undef SM_HSM_TRACE_EXIT
+#undef SM_HSM_TRACE_TRAN
+#undef SM_HSM_TRACE_EVT_PROCESS
+
+#define SM_HSM_TRACE_TOP_INIT(me_, target_) ((void)0)
+#define SM_HSM_TRACE_INIT(me_, source_, target_) ((void)0)
+#define SM_HSM_TRACE_ENTRY(me_, state_) ((void)0)
+#define SM_HSM_TRACE_EXIT(me_, state_) ((void)0)
+#define SM_HSM_TRACE_TRAN(me_, source_, target_) ((void)0)
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) ((void)0)
+
+#endif // SM_HSM_TRACE_ENABLE
 
 //............................................................................
 // SM_StatePtr carries SM_HSM_ROM (const on host, const code on C51).
