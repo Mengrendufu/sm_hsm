@@ -36,7 +36,7 @@
 #define SM_HSM_TRACE_TRAN(me_, source_, target_) \
     SM_SEMTRACE_TRAN((me_), (source_), (target_))
 #define SM_HSM_TRACE_EVT_PROCESS(me_, e_) \
-    SM_SEMTRACE_EVT_PROCESS((me_), (*(unsigned char const *)(e_)))
+    SM_SEMTRACE_EVT_PROCESS((me_), (*(uint16_t const *)(e_)))
 
 // SM_Hsm port. ==============================================================
 // #define SM_HSM_ROM const

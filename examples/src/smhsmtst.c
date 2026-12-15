@@ -36,7 +36,7 @@ enum SmHsmTstSig {
 
 // Event
 typedef struct {
-    uint8_t sig;
+    uint16_t sig;
 } SmHsmTstEvt;
 #define SMHSMTST_SIG(evt_) ((evt_)->sig)
 
@@ -447,7 +447,7 @@ static SM_RetState SmHsmTst_s222_(SM_Hsm * const me, SmHsmTstEvt const * const e
 //
 static void SM_Hsm_test_dispatch(enum SmHsmTstSig sig) {
     SmHsmTstEvt e;
-    e.sig = (uint8_t)sig;
+    e.sig = (uint16_t)sig;
     SmHsmTst_inst.dispatch(&SmHsmTst_inst, &e);
 }
 void SmHsmTst_test(void) {
