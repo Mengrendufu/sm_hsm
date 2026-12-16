@@ -56,7 +56,7 @@ SM_DEFINE_MODULE("sm_hsm")
 #define SM_HSM_TRACE_ENTRY(me_, state_) ((void)0)
 #define SM_HSM_TRACE_EXIT(me_, state_) ((void)0)
 #define SM_HSM_TRACE_TRAN(me_, source_, target_) ((void)0)
-#define SM_HSM_TRACE_EVT_PROCESS(me_, e_) ((void)0)
+#define SM_HSM_TRACE_EVT_PROCESS(me_, e_, state_, result_) ((void)0)
 
 #endif // SM_HSM_TRACE_ENABLE
 
@@ -84,9 +84,11 @@ void SM_Hsm_init_(SM_Hsm * const me, SM_InitHandler initial_) SM_HSM_RETT {
 
     target = (*((SM_InitHandler)(initial_)))(me);
     SM_ENSURE(target != (SM_StatePtr)0);
+#if SM_HSM_TRACE_ENABLE
     if (me->curr == SM_HSM_TOP) {
         SM_HSM_TRACE_TOP_INIT(me, target);
     }
+#endif
 
     ip = -1;
     s = target;
