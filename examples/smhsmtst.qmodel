@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<model format="qmodel-1" framework="qpc">
+
+<package name="AOs">
+
+<class name="SmHsmTst">
+
+    <attribute name="sm_hsm_" type="SM_Hsm" visibility="private"/>
+
+    <attribute name="foo" type="bool" visibility="private"/>
+
+<statechart evt="SmHsmTstEvt">
+    <initial target="s1">
+    <action><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+me->foo = false;
+    ]]></action>
+    </initial>
+
+<state name="s1">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <initial target="s11"/>
+    <tran trig="A" target="s2"/>
+    <tran trig="N" target="s22" via="history"/>
+    <tran trig="L" target="s12"/>
+</state>
+
+<state name="s11" super="s1">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <tran trig="H" target="s12"/>
+</state>
+
+<state name="s12" super="s1">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <tran trig="I" target="s2" via="history"/>
+</state>
+
+<state name="s2">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <initial target="s221"/>
+    <history type="shallow" target="s21"/>
+    <tran trig="F" target="s21"/>
+    <tran trig="G" target="s1"/>
+    <tran trig="K" target="s1"/>
+</state>
+
+<state name="s21" super="s2">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <tran trig="J" target="s22"/>
+</state>
+
+<state name="s22" super="s2">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <initial target="s221"/>
+    <history type="deep" target="s221"/>
+    <tran trig="E">
+    <choice>
+    <guard><![CDATA[
+!me->foo
+    ]]></guard>
+    <action><![CDATA[
+me->foo = true;
+    ]]></action>
+    </choice>
+    </tran>
+    <tran trig="M" target="s1"/>
+    <tran trig="O" target="s222"/>
+</state>
+
+<state name="s221" super="s22">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <tran trig="B" target="s221"/>
+    <tran trig="C" target="s22"/>
+    <tran trig="D" target="s2"/>
+    <tran trig="E">
+    <choice>
+    <guard><![CDATA[
+me->foo
+    ]]></guard>
+    <action><![CDATA[
+me->foo = false;
+    ]]></action>
+    </choice>
+    </tran>
+    <tran trig="J" target="s21"/>
+</state>
+
+<state name="s222" super="s22">
+    <prologue><![CDATA[
+SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    ]]></prologue>
+    <tran trig="P" target="s1"/>
+</state>
+</statechart>
+</class>
+</package>
+
+<file path="application/smhsmtst.h">
+    <text><![CDATA[
+//============================================================================
+// Copyright (C) 2026 Sunny Matato
+//
+// This program is free software. It comes without any warranty, to
+// the extent permitted by applicable law. You can redistribute it
+// and/or modify it under the terms of the Do What The Fuck You Want
+// To Public License, Version 2, as published by Sam Hocevar.
+// See http://www.wtfpl.net/ for more details.
+//============================================================================
+/*==========================================================================*/
+#ifndef SM_HSM_TST_H_
+#define SM_HSM_TST_H_
+
+//============================================================================
+#include "smhsmtst_port.h"
+
+/*==========================================================================*/
+void SmHsmTst_test(void);
+
+#endif  /* SM_HSM_TST_H_ */
+    ]]></text>
+</file>
+
+<file path="application/smhsmtst.c">
+    <text><![CDATA[
+//============================================================================
+// Copyright (C) 2026 Sunny Matato
+//
+// This program is free software. It comes without any warranty, to
+// the extent permitted by applicable law. You can redistribute it
+// and/or modify it under the terms of the Do What The Fuck You Want
+// To Public License, Version 2, as published by Sam Hocevar.
+// See http://www.wtfpl.net/ for more details.
+//============================================================================
+#include "smhsmtst.h"
+
+//============================================================================
+// Signal
+enum SmHsmTstSig {
+    SmHsmTst_dummy = 0,
+
+    A_SIG,
+    B_SIG,
+    C_SIG,
+    D_SIG,
+    E_SIG,
+    F_SIG,
+    G_SIG,
+    H_SIG,
+    I_SIG,
+    J_SIG,
+    K_SIG,
+    L_SIG,
+    M_SIG,
+    N_SIG,
+    O_SIG,
+    P_SIG,
+
+    SmHsmTst_max
+};
+
+// Event
+typedef struct {
+    uint16_t sig;
+} SmHsmTstEvt;
+#define SMHSMTST_SIG(evt_) ((evt_)->sig)
+
+// SmHsmTst ==================================================================
+$declare_ao${AOs::SmHsmTst}
+
+$declare_sm${AOs::SmHsmTst}
+
+//..........................................................................
+// Instance
+static SmHsmTst SmHsmTst_inst;
+// functions
+static void SmHsmTst_init(SmHsmTst * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    (void)e;
+    SM_Hsm_init_(&me->sm_hsm_, (SM_InitHandler)SmHsmTst_TOP_initial_);
+}
+static void SmHsmTst_dispatch(SmHsmTst * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SM_Hsm_dispatch_(&me->sm_hsm_, e);
+}
+static void SmHsmTst_ctor(void) {
+    SmHsmTst *me = &SmHsmTst_inst;
+
+    me->foo = false;
+
+#if SM_HSM_TRACE_ENABLE
+    me->sm_hsm_.SM_SEMTRACE_FILTER_FIELD = (unsigned char)SM_SEMTRACE_FILTER_ALL;
+    SM_SEMTRACE_REG_OBJ(&me->sm_hsm_, SmHsmTst_inst);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s1, SmHsmTst_s1);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s11, SmHsmTst_s11);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s12, SmHsmTst_s12);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s2, SmHsmTst_s2);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s21, SmHsmTst_s21);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s22, SmHsmTst_s22);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s221, SmHsmTst_s221);
+    SM_SEMTRACE_REG_STATE(&SmHsmTst_s222, SmHsmTst_s222);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, A_SIG, A_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, B_SIG, B_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, C_SIG, C_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, D_SIG, D_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, E_SIG, E_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, F_SIG, F_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, G_SIG, G_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, H_SIG, H_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, I_SIG, I_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, J_SIG, J_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, K_SIG, K_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, L_SIG, L_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, M_SIG, M_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, N_SIG, N_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, O_SIG, O_SIG);
+    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, P_SIG, P_SIG);
+#endif
+}
+
+// HSM implementations .......................................................
+$define_sm${AOs::SmHsmTst}
+
+//..........................................................................
+static void SM_Hsm_test_dispatch(enum SmHsmTstSig sig) {
+    SmHsmTstEvt e;
+    e.sig = (uint16_t)sig;
+    SmHsmTst_dispatch(&SmHsmTst_inst, &e);
+}
+void SmHsmTst_test(void) {
+    SmHsmTst_ctor();
+    SmHsmTst_init(&SmHsmTst_inst, (SmHsmTstEvt *)0);
+
+    // A B C D E E F G H I J K L I M N O P N
+    SM_Hsm_test_dispatch(A_SIG);
+    SM_Hsm_test_dispatch(B_SIG);
+    SM_Hsm_test_dispatch(C_SIG);
+    SM_Hsm_test_dispatch(D_SIG);
+    SM_Hsm_test_dispatch(E_SIG);
+    SM_Hsm_test_dispatch(E_SIG);
+    SM_Hsm_test_dispatch(F_SIG);
+    SM_Hsm_test_dispatch(G_SIG);
+    SM_Hsm_test_dispatch(H_SIG);
+    SM_Hsm_test_dispatch(I_SIG);
+    SM_Hsm_test_dispatch(J_SIG);
+    SM_Hsm_test_dispatch(K_SIG);
+    SM_Hsm_test_dispatch(L_SIG);
+    SM_Hsm_test_dispatch(I_SIG);
+    SM_Hsm_test_dispatch(M_SIG);
+    SM_Hsm_test_dispatch(N_SIG);
+    SM_Hsm_test_dispatch(O_SIG);
+    SM_Hsm_test_dispatch(P_SIG);
+    SM_Hsm_test_dispatch(N_SIG);
+}
+    ]]></text>
+</file>
+
+</model>

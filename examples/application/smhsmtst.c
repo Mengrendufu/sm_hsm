@@ -41,114 +41,36 @@ typedef struct {
 #define SMHSMTST_SIG(evt_) ((evt_)->sig)
 
 // SmHsmTst ==================================================================
-typedef struct {
+typedef struct SmHsmTst {
     SM_Hsm sm_hsm_;
-
-    VC_Handler init;
-    VC_Handler dispatch;
-
     bool foo;
-
-    // history variables
-    SM_StatePtr hist_s2;   // shallow history of s2
-    SM_StatePtr hist_s22;  // deep history of s22
+    SM_StatePtr hist_s2;
+    SM_StatePtr hist_s22;
 } SmHsmTst;
 
-//============================================================================
-// Forward declares — state handlers
-static SM_StatePtr SmHsmTst_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s1;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s11;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s12;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s2;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s21;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s22;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s221;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s222;
 
-// s1
-static SM_StatePtr SmHsmTst_s1_init_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s1_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s1_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s1_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s1 = {
-    SM_HSM_TOP,                            // super
-    (SM_InitHandler)&SmHsmTst_s1_init_,    // init_
-    (SM_ActionHandler)&SmHsmTst_s1_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s1_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s1_         // handler
-};
-// s11
-static void SmHsmTst_s11_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s11_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s11_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s11 = {
-    (SM_StatePtr)&SmHsmTst_s1,              // super
-    (SM_InitHandler)NULL,                   // init_
-    (SM_ActionHandler)&SmHsmTst_s11_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s11_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s11_         // handler
-};
-// s12
-static void SmHsmTst_s12_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s12_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s12_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s12 = {
-    (SM_StatePtr)&SmHsmTst_s1,              // super
-    (SM_InitHandler)NULL,                   // init_
-    (SM_ActionHandler)&SmHsmTst_s12_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s12_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s12_         // handler
-};
-// s2
-static SM_StatePtr SmHsmTst_s2_init_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s2_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s2_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s2_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s2 = {
-    SM_HSM_TOP,                            // super (= top)
-    (SM_InitHandler)&SmHsmTst_s2_init_,    // init_
-    (SM_ActionHandler)&SmHsmTst_s2_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s2_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s2_         // handler
-};
-// s21
-static void SmHsmTst_s21_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s21_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s21_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s21 = {
-    (SM_StatePtr)&SmHsmTst_s2,              // super
-    (SM_InitHandler)NULL,                   // init_
-    (SM_ActionHandler)&SmHsmTst_s21_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s21_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s21_         // handler
-};
-// s22
-static SM_StatePtr SmHsmTst_s22_init_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s22_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s22_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s22_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s22 = {
-    (SM_StatePtr)&SmHsmTst_s2,              // super
-    (SM_InitHandler)&SmHsmTst_s22_init_,    // init_
-    (SM_ActionHandler)&SmHsmTst_s22_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s22_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s22_         // handler
-};
-// s221
-static void SmHsmTst_s221_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s221_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s221_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s221 = {
-    (SM_StatePtr)&SmHsmTst_s22,              // super
-    (SM_InitHandler)NULL,                    // init_
-    (SM_ActionHandler)&SmHsmTst_s221_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s221_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s221_         // handler
-};
-// s222
-static void SmHsmTst_s222_entry_(SM_Hsm * const me) SM_HSM_RETT;
-static void SmHsmTst_s222_exit_(SM_Hsm * const me) SM_HSM_RETT;
-static SM_RetState SmHsmTst_s222_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT;
-SM_HsmState SM_HSM_ROM SmHsmTst_s222 = {
-    (SM_StatePtr)&SmHsmTst_s22,              // super
-    (SM_InitHandler)NULL,                    // init_
-    (SM_ActionHandler)&SmHsmTst_s222_entry_, // entry_
-    (SM_ActionHandler)&SmHsmTst_s222_exit_,  // exit_
-    (SM_StateHandler)&SmHsmTst_s222_         // handler
-};
+static SM_StatePtr SmHsmTst_TOP_initial_(SM_Hsm * const hsm) SM_HSM_RETT;
+static SM_StatePtr SmHsmTst_s1_init_(SM_Hsm * const hsm) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s1_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s11_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s12_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_StatePtr SmHsmTst_s2_init_(SM_Hsm * const hsm) SM_HSM_RETT;
+static void SmHsmTst_s2_exit_(SM_Hsm * const hsm) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s2_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s21_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_StatePtr SmHsmTst_s22_init_(SM_Hsm * const hsm) SM_HSM_RETT;
+static void SmHsmTst_s22_exit_(SM_Hsm * const hsm) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s22_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s221_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
 
 //..........................................................................
 // Instance
@@ -163,9 +85,6 @@ static void SmHsmTst_dispatch(SmHsmTst * const me, SmHsmTstEvt const * const e) 
 }
 static void SmHsmTst_ctor(void) {
     SmHsmTst *me = &SmHsmTst_inst;
-
-    me->init     = (VC_Handler)SmHsmTst_init;
-    me->dispatch = (VC_Handler)SmHsmTst_dispatch;
 
     me->foo = false;
 
@@ -200,37 +119,87 @@ static void SmHsmTst_ctor(void) {
 }
 
 // HSM implementations .......................................................
-// UML-Top-Initial
-static SM_StatePtr SmHsmTst_TOP_initial_(SM_Hsm * const me) SM_HSM_RETT {
-    SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-    ao->foo = false;
-    // init history to default children
-    ao->hist_s2  = &SmHsmTst_s21;
-    ao->hist_s22 = &SmHsmTst_s221;
+static SM_HsmState SM_HSM_ROM SmHsmTst_s1 = {
+    SM_HSM_TOP, // super
+    (SM_InitHandler)&SmHsmTst_s1_init_, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s1_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s11 = {
+    (SM_StatePtr)&SmHsmTst_s1, // super
+    (SM_InitHandler)0, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s11_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s12 = {
+    (SM_StatePtr)&SmHsmTst_s1, // super
+    (SM_InitHandler)0, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s12_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s2 = {
+    SM_HSM_TOP, // super
+    (SM_InitHandler)&SmHsmTst_s2_init_, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)&SmHsmTst_s2_exit_, // exit_
+    (SM_StateHandler)&SmHsmTst_s2_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s21 = {
+    (SM_StatePtr)&SmHsmTst_s2, // super
+    (SM_InitHandler)0, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s21_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s22 = {
+    (SM_StatePtr)&SmHsmTst_s2, // super
+    (SM_InitHandler)&SmHsmTst_s22_init_, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)&SmHsmTst_s22_exit_, // exit_
+    (SM_StateHandler)&SmHsmTst_s22_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s221 = {
+    (SM_StatePtr)&SmHsmTst_s22, // super
+    (SM_InitHandler)0, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s221_ // handler
+};
+static SM_HsmState SM_HSM_ROM SmHsmTst_s222 = {
+    (SM_StatePtr)&SmHsmTst_s22, // super
+    (SM_InitHandler)0, // init_
+    (SM_ActionHandler)0, // entry_
+    (SM_ActionHandler)0, // exit_
+    (SM_StateHandler)&SmHsmTst_s222_ // handler
+};
+
+static SM_StatePtr SmHsmTst_TOP_initial_(SM_Hsm * const hsm) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    me->foo = false;
+    me->hist_s2 = &SmHsmTst_s21;
+    me->hist_s22 = &SmHsmTst_s221;
     return _SM_INIT(&SmHsmTst_s1);
 }
 
-// s1 ........................................................................
-static SM_StatePtr SmHsmTst_s1_init_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
+static SM_StatePtr SmHsmTst_s1_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s11);
 }
-static void SmHsmTst_s1_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s1_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s1_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case A_SIG: {
+static SM_RetState SmHsmTst_s1_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case A_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s2);
         }
-        case N_SIG: {
-            SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-            return _SM_HIST(ao->hist_s22);
+        case N_SIG:
+        {
+            return _SM_HIST(me->hist_s22);
         }
-        case L_SIG: {
+        case L_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s12);
         }
         default: {
@@ -239,16 +208,11 @@ static SM_RetState SmHsmTst_s1_(SM_Hsm * const me, SmHsmTstEvt const * const e) 
     }
 }
 
-// s11 .......................................................................
-static void SmHsmTst_s11_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s11_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s11_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case H_SIG: {
+static SM_RetState SmHsmTst_s11_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case H_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s12);
         }
         default: {
@@ -257,18 +221,12 @@ static SM_RetState SmHsmTst_s11_(SM_Hsm * const me, SmHsmTstEvt const * const e)
     }
 }
 
-// s12 .......................................................................
-static void SmHsmTst_s12_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s12_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s12_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case I_SIG: {
-            SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-            return _SM_HIST(ao->hist_s2);
+static SM_RetState SmHsmTst_s12_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case I_SIG:
+        {
+            return _SM_HIST(me->hist_s2);
         }
         default: {
             return _SM_SUPER();
@@ -276,28 +234,26 @@ static SM_RetState SmHsmTst_s12_(SM_Hsm * const me, SmHsmTstEvt const * const e)
     }
 }
 
-// s2 ........................................................................
-static SM_StatePtr SmHsmTst_s2_init_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
+static SM_StatePtr SmHsmTst_s2_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s221);
 }
-static void SmHsmTst_s2_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
+static void SmHsmTst_s2_exit_(SM_Hsm * const hsm) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    me->hist_s2 = SM_Hsm_childState_(hsm, &SmHsmTst_s2);
 }
-static void SmHsmTst_s2_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-    // save shallow history: direct child of s2
-    ao->hist_s2 = SM_Hsm_childState_(me, &SmHsmTst_s2);
-}
-static SM_RetState SmHsmTst_s2_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case F_SIG: {
+static SM_RetState SmHsmTst_s2_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case F_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s21);
         }
-        case G_SIG: {
+        case G_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s1);
         }
-        case K_SIG: {
+        case K_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s1);
         }
         default: {
@@ -306,16 +262,11 @@ static SM_RetState SmHsmTst_s2_(SM_Hsm * const me, SmHsmTstEvt const * const e) 
     }
 }
 
-// s21 .......................................................................
-static void SmHsmTst_s21_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s21_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s21_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case J_SIG: {
+static SM_RetState SmHsmTst_s21_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case J_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s22);
         }
         default: {
@@ -324,33 +275,32 @@ static SM_RetState SmHsmTst_s21_(SM_Hsm * const me, SmHsmTstEvt const * const e)
     }
 }
 
-// s22 .......................................................................
-static SM_StatePtr SmHsmTst_s22_init_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
+static SM_StatePtr SmHsmTst_s22_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s221);
 }
-static void SmHsmTst_s22_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
+static void SmHsmTst_s22_exit_(SM_Hsm * const hsm) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    me->hist_s22 = hsm->curr;
 }
-static void SmHsmTst_s22_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-    // save deep history: innermost active state
-    ao->hist_s22 = me->curr;
-}
-static SM_RetState SmHsmTst_s22_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case E_SIG: {
-            SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-            if (!ao->foo) {
-                ao->foo = true;
+static SM_RetState SmHsmTst_s22_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case E_SIG:
+        {
+            if (
+                !me->foo
+            ) {
+                me->foo = true;
                 return _SM_HANDLED();
             }
             return _SM_SUPER();
         }
-        case M_SIG: {
+        case M_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s1);
         }
-        case O_SIG: {
+        case O_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s222);
         }
         default: {
@@ -359,33 +309,33 @@ static SM_RetState SmHsmTst_s22_(SM_Hsm * const me, SmHsmTstEvt const * const e)
     }
 }
 
-// s221 ......................................................................
-static void SmHsmTst_s221_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s221_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s221_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case B_SIG: {
+static SM_RetState SmHsmTst_s221_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case B_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s221);
         }
-        case C_SIG: {
+        case C_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s22);
         }
-        case D_SIG: {
+        case D_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s2);
         }
-        case E_SIG: {
-            SmHsmTst *ao = container_of(me, SmHsmTst, sm_hsm_);
-            if (ao->foo) {
-                ao->foo = false;
+        case E_SIG:
+        {
+            if (
+                me->foo
+            ) {
+                me->foo = false;
                 return _SM_HANDLED();
             }
             return _SM_SUPER();
         }
-        case J_SIG: {
+        case J_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s21);
         }
         default: {
@@ -394,16 +344,11 @@ static SM_RetState SmHsmTst_s221_(SM_Hsm * const me, SmHsmTstEvt const * const e
     }
 }
 
-// s222 ......................................................................
-static void SmHsmTst_s222_entry_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static void SmHsmTst_s222_exit_(SM_Hsm * const me) SM_HSM_RETT {
-    (void)me;
-}
-static SM_RetState SmHsmTst_s222_(SM_Hsm * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    switch (SMHSMTST_SIG(e)) {
-        case P_SIG: {
+static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    switch (e->sig) {
+        case P_SIG:
+        {
             return _SM_TRAN(&SmHsmTst_s1);
         }
         default: {
@@ -413,37 +358,14 @@ static SM_RetState SmHsmTst_s222_(SM_Hsm * const me, SmHsmTstEvt const * const e
 }
 
 //..........................................................................
-// Expected output for sequence  A B C D E E F G H I J K L I M N O P N :
-//
-//  TOP-INIT::s1-ENTRY.s1-INIT.s11-ENTRY.
-//  s1-A    ::s11-EXIT.s1-EXIT.s2-ENTRY.s2-INIT.s22-ENTRY.s221-ENTRY.
-//  s221-B  ::s221-EXIT.s221-ENTRY.
-//  s221-C  ::s221-EXIT.s22-INIT.s221-ENTRY.
-//  s221-D  ::s221-EXIT.s22-EXIT.s2-INIT.s22-ENTRY.s221-ENTRY.
-//  s22-E   ::
-//  s221-E  ::
-//  s2-F    ::s221-EXIT.s22-EXIT.s21-ENTRY.
-//  s2-G    ::s21-EXIT.s2-EXIT.s1-ENTRY.s1-INIT.s11-ENTRY.
-//  s11-H   ::s11-EXIT.s12-ENTRY.
-//  s12-I   ::s12-EXIT.s1-EXIT.s2-ENTRY.s21-ENTRY.
-//  s21-J   ::s21-EXIT.s22-ENTRY.s22-INIT.s221-ENTRY.
-//  s2-K    ::s221-EXIT.s22-EXIT.s2-EXIT.s1-ENTRY.s1-INIT.s11-ENTRY.
-//  s1-L    ::s11-EXIT.s12-ENTRY.
-//  s12-I   ::s12-EXIT.s1-EXIT.s2-ENTRY.s22-ENTRY.s22-INIT.s221-ENTRY.
-//  s22-M   ::s221-EXIT.s22-EXIT.s2-EXIT.s1-ENTRY.s1-INIT.s11-ENTRY.
-//  s1-N    ::s11-EXIT.s1-EXIT.s2-ENTRY.s22-ENTRY.s221-ENTRY.
-//  s22-O   ::s221-EXIT.s222-ENTRY.
-//  s222-P  ::s222-EXIT.s22-EXIT.s2-EXIT.s1-ENTRY.s1-INIT.s11-ENTRY.
-//  s1-N    ::s11-EXIT.s1-EXIT.s2-ENTRY.s22-ENTRY.s222-ENTRY.
-//
 static void SM_Hsm_test_dispatch(enum SmHsmTstSig sig) {
     SmHsmTstEvt e;
     e.sig = (uint16_t)sig;
-    SmHsmTst_inst.dispatch(&SmHsmTst_inst, &e);
+    SmHsmTst_dispatch(&SmHsmTst_inst, &e);
 }
 void SmHsmTst_test(void) {
     SmHsmTst_ctor();
-    SmHsmTst_inst.init(&SmHsmTst_inst, (SmHsmTstEvt *)0);
+    SmHsmTst_init(&SmHsmTst_inst, (SmHsmTstEvt *)0);
 
     // A B C D E E F G H I J K L I M N O P N
     SM_Hsm_test_dispatch(A_SIG);
