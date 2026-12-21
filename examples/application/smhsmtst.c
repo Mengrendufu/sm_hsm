@@ -43,6 +43,8 @@ typedef struct {
 // SmHsmTst ==================================================================
 typedef struct SmHsmTst {
     SM_Hsm sm_hsm_;
+    VC_Handler init;
+    VC_Handler dispatch;
     bool foo;
     SM_StatePtr hist_s2;
     SM_StatePtr hist_s22;
@@ -76,15 +78,20 @@ static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const 
 // Instance
 static SmHsmTst SmHsmTst_inst;
 // functions
-static void SmHsmTst_init(SmHsmTst * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
+static void SmHsmTst_init(void * const me, void const * const e) SM_HSM_RETT {
+    SmHsmTst * const ao = (SmHsmTst *)me;
     (void)e;
-    SM_Hsm_init_(&me->sm_hsm_, (SM_InitHandler)SmHsmTst_TOP_initial_);
+    SM_Hsm_init_(&ao->sm_hsm_, (SM_InitHandler)SmHsmTst_TOP_initial_);
 }
-static void SmHsmTst_dispatch(SmHsmTst * const me, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SM_Hsm_dispatch_(&me->sm_hsm_, e);
+static void SmHsmTst_dispatch(void * const me, void const * const e) SM_HSM_RETT {
+    SmHsmTst * const ao = (SmHsmTst *)me;
+    SM_Hsm_dispatch_(&ao->sm_hsm_, e);
 }
 static void SmHsmTst_ctor(void) {
     SmHsmTst *me = &SmHsmTst_inst;
+
+    me->init = SmHsmTst_init;
+    me->dispatch = SmHsmTst_dispatch;
 
     me->foo = false;
 
@@ -361,11 +368,11 @@ static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const 
 static void SM_Hsm_test_dispatch(enum SmHsmTstSig sig) {
     SmHsmTstEvt e;
     e.sig = (uint16_t)sig;
-    SmHsmTst_dispatch(&SmHsmTst_inst, &e);
+    SmHsmTst_inst.dispatch(&SmHsmTst_inst, &e);
 }
 void SmHsmTst_test(void) {
     SmHsmTst_ctor();
-    SmHsmTst_init(&SmHsmTst_inst, (SmHsmTstEvt *)0);
+    SmHsmTst_inst.init(&SmHsmTst_inst, (SmHsmTstEvt *)0);
 
     // A B C D E E F G H I J K L I M N O P N
     SM_Hsm_test_dispatch(A_SIG);
