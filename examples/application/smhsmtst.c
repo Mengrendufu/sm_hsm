@@ -1,16 +1,7 @@
 //============================================================================
-// Copyright (C) 2026 Sunny Matato
-//
-// This program is free software. It comes without any warranty, to
-// the extent permitted by applicable law. You can redistribute it
-// and/or modify it under the terms of the Do What The Fuck You Want
-// To Public License, Version 2, as published by Sam Hocevar.
-// See http://www.wtfpl.net/ for more details.
-//============================================================================
 #include "smhsmtst.h"
 
-//============================================================================
-// Signal
+// Event & Signals ===========================================================
 enum SmHsmTstSig {
     SmHsmTst_dummy = 0,
 
@@ -34,15 +25,14 @@ enum SmHsmTstSig {
     SmHsmTst_max
 };
 
-// Event
 typedef struct {
     uint16_t sig;
 } SmHsmTstEvt;
-#define SMHSMTST_SIG(evt_) ((evt_)->sig)
 
-// SmHsmTst ==================================================================
+// SmHsmTst declaration ======================================================
+// vvvvvvvvvvvvvvvvvvvvv $declare_class${AOs::SmHsmTst} vvvvvvvvvvvvvvvvvvvvvv
 typedef struct SmHsmTst {
-    SM_Hsm sm_hsm_;
+    SM_Hsm hsm_;
     VC_Handler init;
     VC_Handler dispatch;
     bool foo;
@@ -50,6 +40,12 @@ typedef struct SmHsmTst {
     SM_StatePtr hist_s22;
 } SmHsmTst;
 
+static void SmHsmTst_init(SmHsmTst * const me, SmHsmTstEvt const * const ie);
+static void SmHsmTst_dispatch(SmHsmTst * const me, SmHsmTstEvt const * const e);
+// ^^^^^^^^^^^^^^^^^^^^^ $declare_class${AOs::SmHsmTst} ^^^^^^^^^^^^^^^^^^^^^^
+
+// HSM declaration ===========================================================
+// vvvvvvvvvvvvvvvvvvvvvvv $declare_sm${AOs::SmHsmTst} vvvvvvvvvvvvvvvvvvvvvvv
 static SM_HsmState SM_HSM_ROM SmHsmTst_s1;
 static SM_HsmState SM_HSM_ROM SmHsmTst_s11;
 static SM_HsmState SM_HSM_ROM SmHsmTst_s12;
@@ -73,22 +69,25 @@ static void SmHsmTst_s22_exit_(SM_Hsm * const hsm) SM_HSM_RETT;
 static SM_RetState SmHsmTst_s22_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
 static SM_RetState SmHsmTst_s221_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
 static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT;
+// ^^^^^^^^^^^^^^^^^^^^^^^ $declare_sm${AOs::SmHsmTst} ^^^^^^^^^^^^^^^^^^^^^^^
 
-//..........................................................................
-// Instance
+// SmHsmTst implementations ==================================================
+// vvvvvvvvvvvvvvvvvvvvvv $define_class${AOs::SmHsmTst} vvvvvvvvvvvvvvvvvvvvvv
+static void SmHsmTst_init(SmHsmTst * const me, SmHsmTstEvt const * const ie) {
+    (void)ie;
+    SM_Hsm_init_(&me->hsm_, (SM_InitHandler)SmHsmTst_TOP_initial_);
+}
+
+static void SmHsmTst_dispatch(SmHsmTst * const me, SmHsmTstEvt const * const e) {
+    SM_Hsm_dispatch_(&me->hsm_, e);
+}
+// ^^^^^^^^^^^^^^^^^^^^^^ $define_class${AOs::SmHsmTst} ^^^^^^^^^^^^^^^^^^^^^^
+
+// constructor ===============================================================
 static SmHsmTst SmHsmTst_inst;
-// functions
-static void SmHsmTst_init(void * const me, void const * const e) SM_HSM_RETT {
-    SmHsmTst * const ao = (SmHsmTst *)me;
-    (void)e;
-    SM_Hsm_init_(&ao->sm_hsm_, (SM_InitHandler)SmHsmTst_TOP_initial_);
-}
-static void SmHsmTst_dispatch(void * const me, void const * const e) SM_HSM_RETT {
-    SmHsmTst * const ao = (SmHsmTst *)me;
-    SM_Hsm_dispatch_(&ao->sm_hsm_, e);
-}
+
 static void SmHsmTst_ctor(void) {
-    SmHsmTst *me = &SmHsmTst_inst;
+    SmHsmTst * const me = &SmHsmTst_inst;
 
     me->init = SmHsmTst_init;
     me->dispatch = SmHsmTst_dispatch;
@@ -96,8 +95,8 @@ static void SmHsmTst_ctor(void) {
     me->foo = false;
 
 #if SM_HSM_TRACE_ENABLE
-    me->sm_hsm_.SM_SEMTRACE_FILTER_FIELD = (unsigned char)SM_SEMTRACE_FILTER_ALL;
-    SM_SEMTRACE_REG_OBJ(&me->sm_hsm_, SmHsmTst_inst);
+    me->hsm_.SM_SEMTRACE_FILTER_FIELD = (unsigned char)SM_SEMTRACE_FILTER_ALL;
+    SM_SEMTRACE_REG_OBJ(&me->hsm_, SmHsmTst_inst);
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s1, SmHsmTst_s1);
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s11, SmHsmTst_s11);
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s12, SmHsmTst_s12);
@@ -106,26 +105,27 @@ static void SmHsmTst_ctor(void) {
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s22, SmHsmTst_s22);
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s221, SmHsmTst_s221);
     SM_SEMTRACE_REG_STATE(&SmHsmTst_s222, SmHsmTst_s222);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, A_SIG, A_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, B_SIG, B_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, C_SIG, C_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, D_SIG, D_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, E_SIG, E_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, F_SIG, F_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, G_SIG, G_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, H_SIG, H_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, I_SIG, I_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, J_SIG, J_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, K_SIG, K_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, L_SIG, L_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, M_SIG, M_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, N_SIG, N_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, O_SIG, O_SIG);
-    SM_SEMTRACE_REG_SIG(&me->sm_hsm_, P_SIG, P_SIG);
-#endif
+    SM_SEMTRACE_REG_SIG(&me->hsm_, A_SIG, A_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, B_SIG, B_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, C_SIG, C_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, D_SIG, D_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, E_SIG, E_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, F_SIG, F_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, G_SIG, G_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, H_SIG, H_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, I_SIG, I_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, J_SIG, J_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, K_SIG, K_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, L_SIG, L_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, M_SIG, M_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, N_SIG, N_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, O_SIG, O_SIG);
+    SM_SEMTRACE_REG_SIG(&me->hsm_, P_SIG, P_SIG);
+#endif // SM_HSM_TRACE_ENABLE
 }
 
-// HSM implementations .......................................................
+// HSM implementations =======================================================
+// vvvvvvvvvvvvvvvvvvvvvvv $define_sm${AOs::SmHsmTst} vvvvvvvvvvvvvvvvvvvvvvvv
 static SM_HsmState SM_HSM_ROM SmHsmTst_s1 = {
     SM_HSM_TOP, // super
     (SM_InitHandler)&SmHsmTst_s1_init_, // init_
@@ -184,7 +184,7 @@ static SM_HsmState SM_HSM_ROM SmHsmTst_s222 = {
 };
 
 static SM_StatePtr SmHsmTst_TOP_initial_(SM_Hsm * const hsm) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     me->foo = false;
     me->hist_s2 = &SmHsmTst_s21;
     me->hist_s22 = &SmHsmTst_s221;
@@ -195,7 +195,7 @@ static SM_StatePtr SmHsmTst_s1_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s11);
 }
 static SM_RetState SmHsmTst_s1_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case A_SIG:
         {
@@ -216,7 +216,7 @@ static SM_RetState SmHsmTst_s1_(SM_Hsm * const hsm, SmHsmTstEvt const * const e)
 }
 
 static SM_RetState SmHsmTst_s11_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case H_SIG:
         {
@@ -229,7 +229,7 @@ static SM_RetState SmHsmTst_s11_(SM_Hsm * const hsm, SmHsmTstEvt const * const e
 }
 
 static SM_RetState SmHsmTst_s12_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case I_SIG:
         {
@@ -245,11 +245,11 @@ static SM_StatePtr SmHsmTst_s2_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s221);
 }
 static void SmHsmTst_s2_exit_(SM_Hsm * const hsm) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     me->hist_s2 = SM_Hsm_childState_(hsm, &SmHsmTst_s2);
 }
 static SM_RetState SmHsmTst_s2_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case F_SIG:
         {
@@ -270,7 +270,7 @@ static SM_RetState SmHsmTst_s2_(SM_Hsm * const hsm, SmHsmTstEvt const * const e)
 }
 
 static SM_RetState SmHsmTst_s21_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case J_SIG:
         {
@@ -286,11 +286,11 @@ static SM_StatePtr SmHsmTst_s22_init_(SM_Hsm * const hsm) SM_HSM_RETT {
     return _SM_INIT(&SmHsmTst_s221);
 }
 static void SmHsmTst_s22_exit_(SM_Hsm * const hsm) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     me->hist_s22 = hsm->curr;
 }
 static SM_RetState SmHsmTst_s22_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case E_SIG:
         {
@@ -317,7 +317,7 @@ static SM_RetState SmHsmTst_s22_(SM_Hsm * const hsm, SmHsmTstEvt const * const e
 }
 
 static SM_RetState SmHsmTst_s221_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case B_SIG:
         {
@@ -352,7 +352,7 @@ static SM_RetState SmHsmTst_s221_(SM_Hsm * const hsm, SmHsmTstEvt const * const 
 }
 
 static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const e) SM_HSM_RETT {
-    SmHsmTst * const me = container_of(hsm, SmHsmTst, sm_hsm_);
+    SmHsmTst * const me = container_of(hsm, SmHsmTst, hsm_);
     switch (e->sig) {
         case P_SIG:
         {
@@ -363,13 +363,15 @@ static SM_RetState SmHsmTst_s222_(SM_Hsm * const hsm, SmHsmTstEvt const * const 
         }
     }
 }
+// ^^^^^^^^^^^^^^^^^^^^^^^ $define_sm${AOs::SmHsmTst} ^^^^^^^^^^^^^^^^^^^^^^^^
 
-//..........................................................................
+// Orchestration =============================================================
 static void SM_Hsm_test_dispatch(enum SmHsmTstSig sig) {
     SmHsmTstEvt e;
     e.sig = (uint16_t)sig;
     SmHsmTst_inst.dispatch(&SmHsmTst_inst, &e);
 }
+
 void SmHsmTst_test(void) {
     SmHsmTst_ctor();
     SmHsmTst_inst.init(&SmHsmTst_inst, (SmHsmTstEvt *)0);

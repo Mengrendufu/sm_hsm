@@ -367,7 +367,7 @@ return _SM_HIST(saved);
 
 `examples/` 是完整的宿主侧嵌套状态机示例：
 
-- `examples/application/smhsmtst.c`：示例状态机（由 `smhsmtst.qmodel` 生成）
+- `examples/application/smhsmtst.c`：示例状态机（由 `examples/models/smhsmtst.qmodel` 生成）
 - `examples/ports/`：`sm_port.h` 适配层与 trace 临界区实现
 - `examples/bsp/`：BSP 与 UDP trace 发送
 - `examples/run.sh`：构建、运行并解码 trace（依赖同级 [sm_semtrace](https://github.com/Mengrendufu/sm_semtrace) 仓库）
